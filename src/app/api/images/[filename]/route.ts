@@ -1,12 +1,15 @@
 import { readFile, stat } from 'node:fs/promises';
+import { createReadStream } from 'node:fs';
+import { Readable } from 'node:stream';
 import { join } from 'node:path';
+import { uploadRoot } from '@/lib/fileUtils';
 import { type NextRequest, NextResponse } from 'next/server';
 
 export async function GET(
   request: NextRequest,
-  { params }: { params: { filename: string } },
+  { params }: { params: Promise<{ filename: string }> },
 ) {
-  const { filename } = params;
+  const { filename } = await params;
   console.log(`[GET /api/images] Received request for filename: ${filename}`);
 
   if (!filename) {
@@ -39,13 +42,22 @@ export async function GET(
   }
 
   try {
-    const uploadsPath = join(process.cwd(), 'uploads', safeName);
+    const uploadsPath = join(uploadRoot(), safeName);
     console.log(
       `[GET /api/images] Attempting to read from uploads path: ${uploadsPath}`,
     );
 
     try {
-      await stat(uploadsPath);
+      const arquivo = await stat(uploadsPath);
+      if (arquivo.isFile() && /^[a-f0-9]{64}\.glb$/.test(safeName)) {
+        const stream = Readable.toWeb(createReadStream(uploadsPath)) as ReadableStream<Uint8Array>;
+        return new NextResponse(stream, { headers: {
+          'Content-Type': 'model/gltf-binary',
+          'Content-Length': String(arquivo.size),
+          'Cache-Control': 'public, max-age=31536000, immutable',
+          'X-Content-Type-Options': 'nosniff',
+        } });
+      }
       const imageBuffer = await readFile(uploadsPath);
       console.log(
         `[GET /api/images] Success: Found and read file from uploads: ${uploadsPath}`,
@@ -57,6 +69,7 @@ export async function GET(
         '.png': 'image/png',
         '.gif': 'image/gif',
         '.webp': 'image/webp',
+        '.glb': 'model/gltf-binary',
         '.svg': 'image/svg+xml',
       };
       const ext = safeName.toLowerCase().substring(safeName.lastIndexOf('.'));
@@ -66,6 +79,8 @@ export async function GET(
         status: 200,
         headers: {
           'Content-Type': mimeType,
+          'Content-Security-Policy': "default-src 'none'; sandbox",
+          'X-Content-Type-Options': 'nosniff',
           'Cache-Control': 'public, max-age=31536000, immutable',
           'Content-Length': imageBuffer.length.toString(),
         },
@@ -103,6 +118,8 @@ export async function GET(
           status: 200,
           headers: {
             'Content-Type': mimeType,
+            'Content-Security-Policy': "default-src 'none'; sandbox",
+            'X-Content-Type-Options': 'nosniff',
             'Cache-Control': 'public, max-age=31536000, immutable',
             'Content-Length': imageBuffer.length.toString(),
           },

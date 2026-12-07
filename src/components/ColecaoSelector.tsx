@@ -1,5 +1,6 @@
 'use client';
 
+import { T } from '@/components/Language';
 import { Tag } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
@@ -75,7 +76,7 @@ export default function ColecaoSelector({
           htmlFor="colecao"
           className="text-base font-semibold text-card-foreground"
         >
-          Coleção
+          <T text={'Coleção'} />{' '}
         </label>
       </div>
 

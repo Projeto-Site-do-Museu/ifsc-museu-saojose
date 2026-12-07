@@ -1,3 +1,4 @@
+import { T } from '@/components/Language';
 import Image from 'next/image';
 
 interface ExpandedCardProps {
@@ -22,7 +23,7 @@ export default function ExpandedCard({ item }: ExpandedCardProps) {
       </div>
       <div>
         <h2 className="text-xl sm:text-2xl font-bold mb-2 text-primary">
-          {item.text}
+          <T text={item.text} />
         </h2>
       </div>
     </div>

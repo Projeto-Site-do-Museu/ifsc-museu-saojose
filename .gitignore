@@ -46,3 +46,8 @@ dados_acervo/
 
 # logs
 scripts/*.log
+.env.entrega
+imagens-docker.tar*
+
+estado-local/
+estado-parcial-*/

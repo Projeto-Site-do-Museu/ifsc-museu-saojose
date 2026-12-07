@@ -1,5 +1,6 @@
 'use client';
 
+import { T } from '@/components/Language';
 import Image from 'next/image';
 import { useEffect, useState } from 'react';
 
@@ -50,7 +51,9 @@ export default function CarouselCard({
     >
       {imageError ? (
         <div className="w-full h-full bg-gray-300 flex flex-col items-center justify-center text-center p-3">
-          <p className="text-gray-600 font-semibold">Imagem indisponível</p>
+          <p className="text-gray-600 font-semibold">
+            <T text={'Imagem indisponível'} />
+          </p>
           <p className="text-gray-500 text-xs mt-1">{item.img}</p>
         </div>
       ) : (
@@ -72,7 +75,7 @@ export default function CarouselCard({
                          group-hover:underline decoration-white/70 underline-offset-2 
                          line-clamp-2 sm:line-clamp-3"
           >
-            {item.text}
+            <T text={item.text} />
           </h3>
         </div>
       )}

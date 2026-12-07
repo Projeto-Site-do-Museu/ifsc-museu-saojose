@@ -1,0 +1,10 @@
+name: museu-ensaio-csv
+services:
+  mysql:
+    container_name: museu-ensaio-csv-mysql
+  app:
+    image: museu-ensaio-csv-app
+    ports: !override
+      - "127.0.0.1:3100:3000"
+    environment:
+      APP_ORIGIN: http://localhost:3100

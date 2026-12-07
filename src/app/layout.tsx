@@ -1,38 +1,29 @@
 import './globals.css';
 import Header from '@/components/Header';
+import { LanguageProvider, T } from '@/components/Language';
 import { AdminProvider } from '@/contexts/AdminContext';
 import type { Metadata } from 'next';
-import { Michroma, Work_Sans } from 'next/font/google';
 import type { ReactNode } from 'react';
-import Translate from '@/components/Language';
-
-const michroma = Michroma({
-  weight: '400',
-  subsets: ['latin'],
-  display: 'swap',
-  variable: '--font-michroma',
-});
-
-const workSans = Work_Sans({
-  weight: ['400', '700'],
-  subsets: ['latin'],
-  display: 'swap',
-  variable: '--font-work-sans',
-});
-
 export const metadata: Metadata = {
-  title: 'Museu de São José',
+  title: { default: 'Museu de São José', template: '%s | Museu de São José' },
+  description:
+    'Museu Histórico de São José — acervo, vídeos, jogos e tour virtual.',
 };
-
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="pt-BR" className={`${michroma.variable} ${workSans.variable}`}>
-      <body className="bg-background text-white font-worksans">
-        <AdminProvider>
-          <Translate />
-          <Header />
-          {children}
-        </AdminProvider>
+    <html lang="pt-BR">
+      <body>
+        <LanguageProvider>
+          <AdminProvider>
+            <a className="skip-link" href="#conteudo">
+              <T text="Ir para o conteúdo" />
+            </a>
+            <Header />
+            <div id="conteudo" tabIndex={-1}>
+              {children}
+            </div>
+          </AdminProvider>
+        </LanguageProvider>
       </body>
     </html>
   );

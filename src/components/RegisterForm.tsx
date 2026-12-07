@@ -1,3 +1,4 @@
+import { T } from '@/components/Language';
 import { useState } from 'react';
 
 export default function RegisterForm({
@@ -38,7 +39,9 @@ export default function RegisterForm({
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-3 p-4">
-      <h2 className="text-lg font-bold text-center">Cadastro</h2>
+      <h2 className="text-lg font-bold text-center">
+        <T text={'Cadastro'} />
+      </h2>
       <input
         type="text"
         placeholder="Nome"
@@ -66,14 +69,14 @@ export default function RegisterForm({
       {erro && <div className="text-red-600 text-sm">{erro}</div>}
       {sucesso && <div className="text-green-600 text-sm">{sucesso}</div>}
       <button type="submit" className="bg-primary text-white rounded py-2 mt-2">
-        Cadastrar
+        <T text={'Cadastrar'} />{' '}
       </button>
       <button
         type="button"
         onClick={onClose}
         className="text-black text-sm mt-2 underline"
       >
-        Fechar
+        <T text={'Fechar'} />{' '}
       </button>
     </form>
   );

@@ -1,5 +1,6 @@
 'use client';
 
+import { T } from '@/components/Language';
 import { ArrowLeftIcon, ArrowRightIcon } from '@radix-ui/react-icons';
 import useEmblaCarousel, {
   type UseEmblaCarouselType,
@@ -216,7 +217,9 @@ const CarouselPrevious = React.forwardRef<
       {...props}
     >
       <ArrowLeftIcon className="h-4 w-4" />
-      <span className="sr-only">Previous slide</span>
+      <span className="sr-only">
+        <T text={'Previous slide'} />
+      </span>
     </Button>
   );
 });
@@ -245,7 +248,9 @@ const CarouselNext = React.forwardRef<
       {...props}
     >
       <ArrowRightIcon className="h-4 w-4" />
-      <span className="sr-only">Next slide</span>
+      <span className="sr-only">
+        <T text={'Next slide'} />
+      </span>
     </Button>
   );
 });

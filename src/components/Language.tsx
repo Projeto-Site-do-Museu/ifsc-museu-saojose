@@ -1,83 +1,87 @@
-"use client";
-import "../app/globals.css";
-import { useEffect, useState } from "react";
-
-
-
-declare global {
-  interface Window {
-    googleTranslateElementInit: () => void;
-    google: any;
-  }
-}
-
-export default function Translate() {
-  const [showModal, setShowModal] = useState(true)
-
+'use client';
+import {
+  type Locale,
+  normalize,
+  preservesTerms,
+  protectedDefaults,
+} from '@/lib/i18n';
+import dictionary from '@/translations/interface.json';
+import {
+  type ReactNode,
+  createContext,
+  useContext,
+  useEffect,
+  useState,
+} from 'react';
+type Entry = { en: string; es: string };
+const Context = createContext<{
+  locale: Locale;
+  setLocale: (value: Locale) => void;
+  t: (text: string) => string;
+}>({ locale: 'pt', setLocale: () => {}, t: (text) => text });
+export function LanguageProvider({ children }: { children: ReactNode }) {
+  const [locale, setLanguage] = useState<Locale>('pt');
+  const [content, setContent] = useState<Record<string, string>>({});
   useEffect(() => {
-    // Only add the script if it doesn't exist yet
-    if (!document.getElementById("google-translate-script")) {
-      const script = document.createElement("script");
-      script.id = "google-translate-script";
-      script.src =
-        "//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit";
-      script.async = true;
-      document.body.appendChild(script);
-    }
-
-    // Define the callback
-    window.googleTranslateElementInit = () => {
-      new window.google.translate.TranslateElement(
-        {
-          pageLanguage: "pt",
-          autoDisplay: false,
-        },
-        "google_translate_element"
-      );
-    };
+    const saved = localStorage.getItem('museu-language');
+    if (saved === 'en' || saved === 'es') setLanguage(saved);
   }, []);
-
-  const changeLanguage = (lang: string) => {
-    const select = document.querySelector(
-      ".goog-te-combo"
-    ) as HTMLSelectElement | null;
-
-    if (!select) return;
-
-    select.value = lang;
-    select.dispatchEvent(new Event("change"));
+  useEffect(() => {
+    document.documentElement.lang = locale === 'pt' ? 'pt-BR' : locale;
+    document.cookie = `museu_language=${locale}; Path=/; Max-Age=31536000; SameSite=Lax`;
+    const controller = new AbortController();
+    setContent({});
+    if (locale !== 'pt')
+      fetch(`/api/translations?locale=${locale}`, { signal: controller.signal })
+        .then((r) => (r.ok ? r.json() : {}))
+        .then(setContent)
+        .catch(() => {});
+    return () => controller.abort();
+  }, [locale]);
+  const setLocale = (value: Locale) => {
+    localStorage.setItem('museu-language', value);
+    setLanguage(value);
   };
-
+  const t = (text: string) => {
+    if (locale === 'pt') return text;
+    const key = normalize(text);
+    const entry = (dictionary as Record<string, Entry>)[key];
+    const translated = content[key] || entry?.[locale];
+    return translated && preservesTerms(key, translated, protectedDefaults)
+      ? translated
+      : text;
+  };
   return (
-    <div>
-      <div id="google_translate_element" />
-
-      {showModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-80 transition-opacity duration-200">
-          <div className="bg-black rounded-lg p-4 sm:px-3 sm:py-1 w-full max-w-lg sm:max-w-md md:max-w-2xl lg:max-w-5xl relative transform transition-all duration-200 scale-95 opacity-0 animate-modalIn mx-2">
-            <p className="text-center font-worksans">Conheça o nosso Museu em outras línguas!</p>
-            <button
-              type="button"
-              className="absolute sm:top-0 sm:right-2 sm:text-2xl top-0 right-2 text-2xl"
-              onClick={() => setShowModal(false)}
-            >
-              &times;
-            </button>
-
-              <div className="outras_linhas">
-                <div className="conteiner_outras_linhas">
-                  <button onClick={() => {changeLanguage("en"), setShowModal(false)}} className="button_lenguage">English</button>
-                  <button onClick={() => {changeLanguage("es"), setShowModal(false)}} className="button_lenguage">Español</button>
-                  <button onClick={() => {changeLanguage("pt"), setShowModal(false)}} className="button_lenguage">Português</button>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-
-
-    
-
-    </div>
+    <Context.Provider value={{ locale, setLocale, t }}>
+      {children}
+    </Context.Provider>
+  );
+}
+export const useLanguage = () => useContext(Context);
+export function T({ text }: { text: ReactNode }) {
+  const { t, locale } = useLanguage();
+  if (typeof text !== 'string') return <>{text}</>;
+  const result = t(text);
+  return (
+    <span lang={locale !== 'pt' && result === text ? 'pt-BR' : undefined}>
+      {result}
+    </span>
+  );
+}
+export default function Language() {
+  const { locale, setLocale } = useLanguage();
+  return (
+    <label className="language-picker">
+      <span className="sr-only">Idioma / Language / Idioma</span>
+      <select
+        aria-label="Idioma / Language / Idioma"
+        value={locale}
+        onChange={(e) => setLocale(e.target.value as Locale)}
+      >
+        <option value="pt">PT</option>
+        <option value="en">EN</option>
+        <option value="es">ES</option>
+      </select>
+    </label>
   );
 }

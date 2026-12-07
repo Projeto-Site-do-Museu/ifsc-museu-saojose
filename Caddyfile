@@ -1,3 +1,9 @@
 extensaoads.sj.ifsc.edu.br {
+    encode zstd gzip
     reverse_proxy localhost:3000
+    header {
+        X-Content-Type-Options nosniff
+        Referrer-Policy strict-origin-when-cross-origin
+        Permissions-Policy "camera=(), microphone=(), geolocation=()"
+    }
 }

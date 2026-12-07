@@ -24,7 +24,7 @@ interface CSVRow {
   'Nº de Inventário': string;
   'Período/Época': string;
   Responsável: string;
-  'Técnica': string;
+  Técnica: string;
   URL: string;
   'URL Adicional': string;
 }
@@ -55,7 +55,10 @@ function parseLocalOrigem(localText: string | null) {
     return { cidadeOrigem: null, estadoOrigem: null, paisOrigem: 'Brasil' };
   }
 
-  const parts = cleaned.split('-').map((part) => part.trim()).filter(Boolean);
+  const parts = cleaned
+    .split('-')
+    .map((part) => part.trim())
+    .filter(Boolean);
   if (parts.length === 1) {
     return { cidadeOrigem: parts[0], estadoOrigem: null, paisOrigem: 'Brasil' };
   }
@@ -133,7 +136,10 @@ function resolveImagePath(
 
   const firstCandidate = candidates[0];
   const baseName = path.basename(firstCandidate).trim();
-  const key = path.basename(baseName, path.extname(baseName)).trim().toLowerCase();
+  const key = path
+    .basename(baseName, path.extname(baseName))
+    .trim()
+    .toLowerCase();
   const matched = availableImages.get(key);
   if (!matched) {
     return null;
@@ -174,7 +180,7 @@ async function getOrCreateAdminUser() {
 async function setupArtigos(adminId: number) {
   console.log('📰 Importando artigos...');
   const artigosPath = path.join(process.cwd(), 'public/data/artigos.json');
-  
+
   if (!fs.existsSync(artigosPath)) {
     console.warn('⚠️ arquivo artigos.json não encontrado');
     return 0;
@@ -210,7 +216,7 @@ async function setupArtigos(adminId: number) {
 async function setupCarousel(adminId: number) {
   console.log('🎠 Importando carousel...');
   const carouselPath = path.join(process.cwd(), 'public/data/carousel.json');
-  
+
   if (!fs.existsSync(carouselPath)) {
     console.warn('⚠️ arquivo carousel.json não encontrado');
     return 0;
@@ -245,14 +251,21 @@ async function setupCarousel(adminId: number) {
 async function setupVideos(adminId: number) {
   console.log('🎥 Importando vídeos especiais...');
   const videosPath = path.join(process.cwd(), 'public/data/videos.json');
-  
+
   if (!fs.existsSync(videosPath)) {
     console.warn('⚠️ arquivo videos.json não encontrado');
     return 0;
   }
 
   const videosData = JSON.parse(fs.readFileSync(videosPath, 'utf-8'));
-  const tiposVideo = ['intro', 'banner', 'educativo', 'tour', 'destaque', 'especial'];
+  const tiposVideo = [
+    'intro',
+    'banner',
+    'educativo',
+    'tour',
+    'destaque',
+    'especial',
+  ];
   let count = 0;
 
   for (let i = 0; i < videosData.length; i++) {
@@ -281,10 +294,15 @@ async function setupVideos(adminId: number) {
 
 async function setupAcervo(adminId: number) {
   console.log('🖼️ Importando acervo do CSV...');
-  
+
   const dadosDir = path.join(process.cwd(), 'dados_acervo');
   const dadosImagensDir = path.join(dadosDir, 'imagens');
-  const publicAcervoDir = path.join(process.cwd(), 'public', 'imagens', 'acervo');
+  const publicAcervoDir = path.join(
+    process.cwd(),
+    'public',
+    'imagens',
+    'acervo',
+  );
   const csvPath = fs.existsSync(path.join(dadosDir, 'Metadados.csv'))
     ? path.join(dadosDir, 'Metadados.csv')
     : path.join(dadosDir, 'metadados.csv');
@@ -308,7 +326,10 @@ async function setupAcervo(adminId: number) {
 
   // Normaliza cabeçalhos
   const normalize = (s: string | undefined) =>
-    (s || '').replace(/\uFEFF/g, '').trim().toLowerCase();
+    (s || '')
+      .replace(/\uFEFF/g, '')
+      .trim()
+      .toLowerCase();
 
   const findField = (data: Record<string, string>, expected: string) => {
     const target = normalize(expected);
@@ -330,19 +351,32 @@ async function setupAcervo(adminId: number) {
           Nome: findField(data, 'Nome'),
           Acervo: findField(data, 'Acervo'),
           Add: findField(data, 'Add'),
-          'Arquivos e mídia': findField(data, 'Arquivos e mídia') || findField(data, 'Arquivos e midia'),
+          'Arquivos e mídia':
+            findField(data, 'Arquivos e mídia') ||
+            findField(data, 'Arquivos e midia'),
           Coleção: findField(data, 'Coleção') || findField(data, 'Colecao'),
-          'Contexto Historico': findField(data, 'Contexto Historico') || findField(data, 'Contexto Histórico'),
-          'Data de Produção': findField(data, 'Data de Produção') || findField(data, 'Data de Producao'),
-          Dimensões: findField(data, 'Dimensões') || findField(data, 'Dimensoes'),
+          'Contexto Historico':
+            findField(data, 'Contexto Historico') ||
+            findField(data, 'Contexto Histórico'),
+          'Data de Produção':
+            findField(data, 'Data de Produção') ||
+            findField(data, 'Data de Producao'),
+          Dimensões:
+            findField(data, 'Dimensões') || findField(data, 'Dimensoes'),
           Doador: findField(data, 'Doador'),
-          'Estado de Conservação': findField(data, 'Estado de Conservação') || findField(data, 'Estado de Conservacao'),
+          'Estado de Conservação':
+            findField(data, 'Estado de Conservação') ||
+            findField(data, 'Estado de Conservacao'),
           'Local de Origem': findField(data, 'Local de Origem'),
           Material: findField(data, 'Material'),
-          'Nº de Inventário': findField(data, 'Nº de Inventário') || findField(data, 'Nº de Inventario'),
-          'Período/Época': findField(data, 'Período/Época') || findField(data, 'Período'),
-          Responsável: findField(data, 'Responsável') || findField(data, 'Responsavel'),
-          'Técnica': findField(data, 'Técnica') || findField(data, 'Tecnica'),
+          'Nº de Inventário':
+            findField(data, 'Nº de Inventário') ||
+            findField(data, 'Nº de Inventario'),
+          'Período/Época':
+            findField(data, 'Período/Época') || findField(data, 'Período'),
+          Responsável:
+            findField(data, 'Responsável') || findField(data, 'Responsavel'),
+          Técnica: findField(data, 'Técnica') || findField(data, 'Tecnica'),
           URL: findField(data, 'URL'),
           'URL Adicional': findField(data, 'URL Adicional'),
         } as CSVRow;
@@ -364,9 +398,18 @@ async function setupAcervo(adminId: number) {
         continue;
       }
 
-      const imagem = resolveImagePath(row['Arquivos e mídia'], imageMap, dadosImagensDir, publicAcervoDir);
-      const { cidadeOrigem, estadoOrigem, paisOrigem } = parseLocalOrigem(cleanField(row['Local de Origem']));
-      const { altura, largura, profundidade } = parseDimensoes(cleanField(row.Dimensões));
+      const imagem = resolveImagePath(
+        row['Arquivos e mídia'],
+        imageMap,
+        dadosImagensDir,
+        publicAcervoDir,
+      );
+      const { cidadeOrigem, estadoOrigem, paisOrigem } = parseLocalOrigem(
+        cleanField(row['Local de Origem']),
+      );
+      const { altura, largura, profundidade } = parseDimensoes(
+        cleanField(row.Dimensões),
+      );
 
       await prisma.acervo.create({
         data: {
@@ -402,11 +445,16 @@ async function setupAcervo(adminId: number) {
 
       successCount += 1;
     } catch (error) {
-      console.error(`erro ao importar acervo linha ${index + 2}:`, error instanceof Error ? error.message : error);
+      console.error(
+        `erro ao importar acervo linha ${index + 2}:`,
+        error instanceof Error ? error.message : error,
+      );
     }
   }
 
-  console.log(`✅ ${successCount} itens de acervo importados (${skippedCount} pulados)`);
+  console.log(
+    `✅ ${successCount} itens de acervo importados (${skippedCount} pulados)`,
+  );
   return successCount;
 }
 
@@ -447,6 +495,9 @@ async function main() {
   try {
     // Limpar acervo antigo
     console.log('🧹 Limpando acervo antigo...');
+    if (process.env.NODE_ENV === 'production' || process.env.ALLOW_DESTRUCTIVE_IMPORT !== 'true') {
+      throw new Error('Carga destrutiva bloqueada. Use uma cópia do banco e ALLOW_DESTRUCTIVE_IMPORT=true.');
+    }
     await prisma.acervoMidia.deleteMany();
     await prisma.acervo.deleteMany();
     console.log('✅ Acervo antigo apagado.\n');

@@ -1,3 +1,5 @@
+import 'dotenv/config';
+import { randomBytes } from 'node:crypto';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { PrismaClient } from '@prisma/client';
@@ -131,6 +133,10 @@ function resolveImageUrl(
 }
 
 async function main() {
+  const database = new URL(process.env.DATABASE_URL || 'mysql://invalid');
+  if (process.env.NODE_ENV === 'production' || !['localhost', '127.0.0.1'].includes(database.hostname)) {
+    throw new Error('Este seed e exclusivo para a copia local. Nao executar no banco do IFSC.');
+  }
   console.log(
     '🚀 Iniciando script de população (seed) definitivo do acervo...',
   );
@@ -156,7 +162,7 @@ async function main() {
 
   // 1. Garantir que existe um usuário Administrador no banco para vincular aos itens
   console.log('👤 Buscando ou criando utilizador Administrador padrão...');
-  const defaultPassword = 'AdminMuseuPassword2026!';
+  const defaultPassword = randomBytes(48).toString('hex');
   const salt = await bcrypt.genSalt(10);
   const senhaHash = await bcrypt.hash(defaultPassword, salt);
 
@@ -168,7 +174,7 @@ async function main() {
       email: 'admin@museu.com',
       senhaHash: senhaHash,
       role: 'admin',
-      ativo: true,
+      ativo: false,
     },
   });
   console.log(`✅ Administrador garantido: ${admin.email} (ID: ${admin.id})`);
@@ -198,7 +204,7 @@ async function main() {
 
   await new Promise<void>((resolve, reject) => {
     fs.createReadStream(csvPath)
-      .pipe(csvParser())
+      .pipe(csvParser({ mapHeaders: ({ header }) => header.replace(/\uFEFF/g, '').trim() }))
       .on('data', (data) => {
         // Apenas processa se a linha tiver um nome definido
         if (data.Nome && data.Nome.trim() !== '') {
@@ -238,9 +244,9 @@ async function main() {
       }
 
       // Evita duplicados verificando se o número de inventário já existe
-      if (numeroInventario) {
+      if (nome) {
         const existente = await prisma.acervo.findFirst({
-          where: { numeroInventario },
+          where: { titulo: nome, ordem: i + 1 },
         });
         if (existente) {
           console.log(

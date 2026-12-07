@@ -1,60 +1,99 @@
 import { type NextRequest, NextResponse } from 'next/server';
 import { type JWTPayload, getTokenFromHeader, verifyToken } from './jwt';
-
-export function withAuth<T = unknown>(
+import { prisma } from './prisma';
+import { SESSION_COOKIE, digest, errorResponse, sameOrigin } from './security';
+export function withAuth<
+  T extends object = { params: Promise<Record<string, string>> },
+>(
   handler: (
     req: NextRequest,
     user: JWTPayload,
-    context?: T,
+    context: T,
+    token?: string,
   ) => Promise<NextResponse>,
 ) {
-  return async (req: NextRequest, context?: T) => {
-    const authHeader = req.headers.get('Authorization');
-    const token = getTokenFromHeader(authHeader);
-
-    if (!token) {
-      return NextResponse.json(
-        { error: 'Token de acesso requerido' },
-        { status: 401 },
-      );
+  return async (req: NextRequest, context: T) => {
+    try {
+      const cookie = req.cookies.get(SESSION_COOKIE)?.value;
+      const token =
+        cookie || getTokenFromHeader(req.headers.get('Authorization'));
+      if (!token)
+        return NextResponse.json(
+          { error: 'Autenticação necessária.' },
+          { status: 401 },
+        );
+      if (
+        cookie &&
+        !['GET', 'HEAD', 'OPTIONS'].includes(req.method) &&
+        !sameOrigin(req)
+      )
+        return NextResponse.json(
+          { error: 'Origem não autorizada.' },
+          { status: 403 },
+        );
+      const payload = verifyToken(token);
+      if (!payload)
+        return NextResponse.json(
+          { error: 'Sessão inválida ou expirada.' },
+          { status: 401 },
+        );
+      const session = await prisma.adminSession.findUnique({
+        where: { tokenHash: digest(token) },
+      });
+      if (
+        !session ||
+        session.expiresAt <= new Date() ||
+        session.usuarioId !== Number(payload.userId)
+      )
+        return NextResponse.json(
+          { error: 'Sessão encerrada.' },
+          { status: 401 },
+        );
+      const account = await prisma.usuario.findUnique({
+        where: { id: session.usuarioId },
+      });
+      if (!account?.ativo || account.role !== 'admin')
+        return NextResponse.json(
+          { error: 'Acesso indisponível.' },
+          { status: 403 },
+        );
+      const user = {
+        ...payload,
+        role: account.role,
+        canManageUsers: account.canManageUsers,
+      };
+      const response = await handler(req, user, context, token);
+      response.headers.set('Cache-Control', 'no-store');
+      if (!['GET', 'HEAD', 'OPTIONS'].includes(req.method) && response.ok)
+        await prisma.auditEvent
+          .create({
+            data: {
+              usuarioId: account.id,
+              action: `${req.method} ${req.nextUrl.pathname}`,
+            },
+          })
+          .catch(() => console.error('Falha ao registrar auditoria.'));
+      return response;
+    } catch (error) {
+      return errorResponse(error);
     }
-
-    const user = verifyToken(token);
-    if (!user) {
-      return NextResponse.json(
-        { error: 'Token inválido ou expirado' },
-        { status: 401 },
-      );
-    }
-
-    if (user.exp && user.exp * 1000 < Date.now() + 60000) {
-      return NextResponse.json(
-        {
-          error: 'Token próximo do vencimento. Por favor, faça login novamente',
-        },
-        { status: 401 },
-      );
-    }
-
-    return handler(req, user, context);
   };
 }
-
 export function requireRole(role: string) {
-  return <T = unknown>(
+  return <T extends object = { params: Promise<Record<string, string>> }>(
     handler: (
       req: NextRequest,
       user: JWTPayload,
-      context?: T,
+      context: T,
+      token?: string,
     ) => Promise<NextResponse>,
   ) =>
-    withAuth(async (req: NextRequest, user: JWTPayload, context?: T) => {
-      if (user.role !== role) {
+    withAuth<T>(async (req, user, context, token) => {
+      if (user.role !== role)
         return NextResponse.json(
-          { error: 'Permissão insuficiente' },
+          { error: 'Permissão insuficiente.' },
           { status: 403 },
         );
-      }
-      return handler(req, user, context);
+      return handler(req, user, context, token);
     });
 }

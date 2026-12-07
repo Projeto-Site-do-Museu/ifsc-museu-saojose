@@ -4,12 +4,12 @@ import { type NextRequest, NextResponse } from 'next/server';
 
 export async function GET(
   request: NextRequest,
-  { params }: { params: { id: string } },
+  { params }: { params: Promise<{ id: string }> },
 ) {
   try {
     const midias = await prisma.acervoMidia.findMany({
       where: {
-        acervoId: Number.parseInt(params.id),
+        acervoId: Number.parseInt((await params).id),
         ativo: true,
       },
       orderBy: {
@@ -28,14 +28,18 @@ export async function GET(
 }
 
 export const POST = withAuth(
-  async (request: NextRequest, user, context?: { params: { id: string } }) => {
+  async (
+    request: NextRequest,
+    user,
+    context: { params: Promise<{ id: string }> },
+  ) => {
     if (user.role !== 'admin') {
       return NextResponse.json({ error: 'Acesso negado' }, { status: 403 });
     }
 
     try {
       const { tipo, url, titulo, ordem } = await request.json();
-      const acervoId = Number.parseInt(context?.params?.id ?? '');
+      const acervoId = Number.parseInt((await context?.params)?.id ?? '');
 
       if (!tipo || !url) {
         return NextResponse.json(

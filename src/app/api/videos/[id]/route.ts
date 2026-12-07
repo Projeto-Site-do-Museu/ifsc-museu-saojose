@@ -4,13 +4,17 @@ import { prisma } from '@/lib/prisma';
 import { type NextRequest, NextResponse } from 'next/server';
 
 export const PUT = withAuth(
-  async (request: NextRequest, user, context?: { params: { id: string } }) => {
+  async (
+    request: NextRequest,
+    user,
+    context: { params: Promise<{ id: string }> },
+  ) => {
     if (user.role !== 'admin')
       return NextResponse.json({ error: 'Acesso negado' }, { status: 403 });
 
     try {
       const formData = await request.formData();
-      const id = Number(context?.params?.id);
+      const id = Number((await context?.params)?.id);
       const file = formData.get('video') as File | null;
       const titulo = formData.get('titulo') as string;
       const descricao = formData.get('descricao') as string;
@@ -24,7 +28,7 @@ export const PUT = withAuth(
       let videoUrl = videoAtual.video;
 
       if (file && file.size > 0) {
-        await deleteLocalFile(videoAtual.video);
+        // Preserve the previous file until recovery is no longer needed.
         videoUrl = await saveLocalFile(file, 'videos');
       }
 
@@ -41,12 +45,16 @@ export const PUT = withAuth(
 );
 
 export const DELETE = withAuth(
-  async (request: NextRequest, user, context?: { params: { id: string } }) => {
+  async (
+    request: NextRequest,
+    user,
+    context: { params: Promise<{ id: string }> },
+  ) => {
     if (user.role !== 'admin')
       return NextResponse.json({ error: 'Acesso negado' }, { status: 403 });
 
     try {
-      const id = Number(context?.params?.id);
+      const id = Number((await context?.params)?.id);
 
       const video = await prisma.videoEspecial.findUnique({ where: { id } });
       if (video) await deleteLocalFile(video.video);

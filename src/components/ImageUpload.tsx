@@ -1,5 +1,6 @@
 'use client';
 
+import { T } from '@/components/Language';
 import { useAdmin } from '@/contexts/AdminContext';
 import { CheckCircle, Image as ImageIcon, Link, Upload, X } from 'lucide-react';
 import { useRef, useState } from 'react';
@@ -152,7 +153,9 @@ export default function ImageUpload({
           {uploadedFromLocal && (
             <div className="mt-3 flex items-center gap-2 text-sm text-muted-foreground">
               <CheckCircle size={16} className="text-accent" />
-              <span>Imagem carregada com sucesso</span>
+              <span>
+                <T text={'Imagem carregada com sucesso'} />
+              </span>
             </div>
           )}
         </div>
@@ -188,7 +191,7 @@ export default function ImageUpload({
 
             <div>
               <p className="text-card-foreground font-medium mb-2">
-                Arraste uma imagem para esta área
+                <T text={'Arraste uma imagem para esta área'} />{' '}
               </p>
               <button
                 type="button"
@@ -202,10 +205,10 @@ export default function ImageUpload({
 
             <div className="space-y-1">
               <p className="text-muted-foreground text-sm">
-                Formatos aceitos: PNG, JPG, GIF
+                <T text={'Formatos aceitos: PNG, JPG, GIF'} />{' '}
               </p>
               <p className="text-muted-foreground text-xs">
-                Tamanho máximo: 5MB
+                <T text={'Tamanho máximo: 5MB'} />{' '}
               </p>
             </div>
           </div>
@@ -219,7 +222,9 @@ export default function ImageUpload({
             <div className="w-full border-t border-border" />
           </div>
           <div className="relative flex justify-center text-sm">
-            <span className="bg-background px-4 text-muted-foreground">ou</span>
+            <span className="bg-background px-4 text-muted-foreground">
+              <T text={'ou'} />
+            </span>
           </div>
         </div>
       )}
@@ -232,7 +237,7 @@ export default function ImageUpload({
           className="w-full flex items-center justify-center gap-2 border border-border text-muted-foreground px-4 py-3 rounded hover:bg-muted hover:text-card-foreground transition-all"
         >
           <Link size={16} />
-          Usar URL externa
+          <T text={'Usar URL externa'} />{' '}
         </button>
       )}
 
@@ -243,7 +248,7 @@ export default function ImageUpload({
             htmlFor="image-url"
             className="block text-sm font-medium text-card-foreground"
           >
-            URL da imagem
+            <T text={'URL da imagem'} />{' '}
           </label>
           <div className="flex gap-2">
             <input
@@ -260,7 +265,7 @@ export default function ImageUpload({
               disabled={!urlInput.trim()}
               className="px-6 py-3 bg-primary text-primary-foreground rounded hover:bg-primary/90 disabled:opacity-50 transition-colors font-medium"
             >
-              Aplicar
+              <T text={'Aplicar'} />{' '}
             </button>
           </div>
           <button
@@ -271,7 +276,7 @@ export default function ImageUpload({
             }}
             className="text-sm text-muted-foreground hover:text-card-foreground transition-colors"
           >
-            Cancelar URL
+            <T text={'Cancelar URL'} />{' '}
           </button>
         </div>
       )}

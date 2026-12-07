@@ -1,5 +1,6 @@
 'use client';
 
+import { T } from '@/components/Language';
 import { X } from 'lucide-react';
 import { useState } from 'react';
 
@@ -52,7 +53,6 @@ export default function AdminLogin({
       }
 
       // Salva token no localStorage
-      localStorage.setItem('adminToken', data.token);
       onLoginSuccess(data.token, data.user);
     } catch (error) {
       setErro(error instanceof Error ? error.message : 'Erro inesperado');
@@ -72,7 +72,7 @@ export default function AdminLogin({
     <div className="p-6">
       <div className="flex justify-between items-center mb-4">
         <h2 className="text-xl font-bold text-secondary-foreground">
-          Login Administrador
+          <T text={'Login Administrador'} />{' '}
         </h2>
         <button
           type="button"
@@ -95,7 +95,7 @@ export default function AdminLogin({
             htmlFor="email"
             className="block text-sm font-medium mb-1 text-secondary-foreground"
           >
-            Email
+            <T text={'Email'} />{' '}
           </label>
           <input
             type="email"
@@ -114,7 +114,7 @@ export default function AdminLogin({
             htmlFor="senha"
             className="block text-sm font-medium text-secondary-foreground mb-1"
           >
-            Senha
+            <T text={'Senha'} />{' '}
           </label>
           <input
             type="password"

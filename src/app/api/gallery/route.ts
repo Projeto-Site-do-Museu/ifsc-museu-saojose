@@ -1,5 +1,8 @@
+import catalogo from '../../../../public/data/gallery.json';
 import { prisma } from '@/lib/prisma';
 import { NextResponse } from 'next/server';
+
+const fichasLocais = new Map(catalogo.map(ficha => [ficha.id, ficha]));
 
 export async function GET() {
   try {
@@ -7,7 +10,10 @@ export async function GET() {
       where: {
         ativo: true,
       },
-      include: {
+      select: {
+        id: true, titulo: true, descricao: true, imagem: true, imagemCapa: true, colecao: true,
+        tags: true, numeroInventario: true, ordem: true, artista: true, material: true,
+        usuario: { select: { email: true } },
         midias: {
           where: {
             ativo: true,
@@ -27,13 +33,21 @@ export async function GET() {
 
     const galleryData = acervos.map((acervo) => {
       const thumbnailUrl =
-        acervo.midias[0]?.url || acervo.imagem || '/imgs/placeholder.jpg';
+        acervo.imagemCapa || acervo.midias[0]?.url || acervo.imagem;
 
+      const local = acervo.ordem === null ? undefined : fichasLocais.get(acervo.ordem);
+      const fichaDemo = acervo.usuario.email === 'catalogo-local@localhost.invalid' &&
+        local?.numeroInventario === acervo.numeroInventario ? local : undefined;
       return {
         id: acervo.id,
-        img: thumbnailUrl,
+        img: thumbnailUrl || (fichaDemo?.imagemCapa.startsWith('/') ? fichaDemo.imagemCapa : null),
         text: acervo.titulo,
+        colecao: acervo.colecao,
         descricao: acervo.descricao,
+        tags: acervo.tags ?? fichaDemo?.tags.join(', ') ?? '',
+        numeroInventario: acervo.numeroInventario,
+        artista: acervo.artista,
+        material: acervo.material,
       };
     });
 

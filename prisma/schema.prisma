@@ -6,7 +6,7 @@
 
 generator client {
   provider      = "prisma-client-js"
-  binaryTargets = ["native", "linux-musl-openssl-3.0.x", "debian-openssl-3.0.x", "debian-openssl-1.1.x"]
+  binaryTargets = ["native"]
 }
 
 datasource db {
@@ -15,6 +15,7 @@ datasource db {
 }
 
 model Usuario {
+  canManageUsers Boolean @default(false)
   id        Int      @id @default(autoincrement())
   nome      String
   email     String   @unique
@@ -28,6 +29,69 @@ model Usuario {
   artigos         Artigo[]
   acervos         Acervo[]
   videosEspeciais VideoEspecial[]
+}
+
+model AdminSession {
+  tokenHash String @id @db.VarChar(64)
+  usuarioId Int
+  expiresAt DateTime
+  @@index([usuarioId])
+  @@index([expiresAt])
+}
+
+model AdminInvite {
+  id Int @id @default(autoincrement())
+  email String
+  tokenHash String @unique @db.VarChar(64)
+  canManageUsers Boolean @default(false)
+  recovery Boolean @default(false)
+  expiresAt DateTime
+  usedAt DateTime?
+  createdAt DateTime @default(now())
+}
+
+model AuditEvent {
+  id Int @id @default(autoincrement())
+  usuarioId Int?
+  action String
+  createdAt DateTime @default(now())
+}
+
+model RateBucket {
+  id String @id @db.VarChar(64)
+  count Int @default(0)
+  expiresAt DateTime
+  @@index([expiresAt])
+}
+
+model ContentTranslation {
+  id Int @id @default(autoincrement())
+  entity String @db.VarChar(40)
+  entityId Int
+  field String @db.VarChar(40)
+  locale String @db.VarChar(5)
+  sourceHash String @db.VarChar(64)
+  source String @db.LongText
+  text String @db.LongText
+  status String @default("draft") @db.VarChar(20)
+  updatedAt DateTime @updatedAt
+  @@unique([entity, entityId, field, locale])
+}
+
+model ProtectedTerm {
+  id Int @id @default(autoincrement())
+  term String @unique
+}
+
+model VisitorDay {
+  day String @id @db.VarChar(10)
+  count Int @default(0)
+}
+
+model VisitorReceipt {
+  id String @id @db.VarChar(64)
+  day String @db.VarChar(10)
+  @@index([day])
 }
 
 model Artigo {
@@ -46,6 +110,15 @@ model Artigo {
 }
 
 model Acervo {
+  csvId             String? @unique @db.Char(64)
+  dimensoesTexto    String? @db.Text
+  responsavel       String? @db.Text
+  origemTexto       String? @db.Text
+  outrasFontes      String? @db.Text
+  notionEditedAt    String?
+  notionId          String?  @unique @db.Char(36)
+  modelo3d          String?  @db.Text
+  linkDrive         String?  @db.Text
   id                Int      @id @default(autoincrement())
   titulo            String
   descricao         String?  @db.Text
@@ -63,8 +136,8 @@ model Acervo {
   localizacao       String?
   periodo           String?
   dataProducao      String?
-  material          String?
-  tecnica           String?
+  material          String? @db.Text
+  tecnica           String? @db.Text
   altura            String?
   largura           String?
   profundidade      String?
@@ -83,6 +156,7 @@ model Acervo {
 }
 
 model AcervoMidia {
+  notionManaged Boolean @default(false)
   id        Int      @id @default(autoincrement())
   acervoId  Int
   tipo      String // "imagem" ou "iframe"

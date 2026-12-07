@@ -15,6 +15,7 @@ export const GET = withAuth(async (req: NextRequest, user: JWTPayload) => {
         nome: true,
         email: true,
         role: true,
+        canManageUsers: true,
         createdAt: true,
       },
     });

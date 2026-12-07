@@ -1,0 +1,11 @@
+name: museu-apresentacao-local
+services:
+  mysql:
+    volumes:
+      - ./estado-local/banco.sql:/docker-entrypoint-initdb.d/01-museu.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=$$MYSQL_PASSWORD mysql --protocol=TCP -h127.0.0.1 -u$$MYSQL_USER $$MYSQL_DATABASE -e 'SELECT 1 FROM Acervo LIMIT 1'"]
+  preparar:
+    command: ["sh", "-ec", "test -f /app/uploads/.estado-restaurado || { tar xf /estado/uploads.tar -C /app/uploads && touch /app/uploads/.estado-restaurado; }; node_modules/.bin/prisma migrate deploy"]
+    volumes:
+      - ./estado-local:/estado:ro

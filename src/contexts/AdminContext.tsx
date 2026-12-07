@@ -1,108 +1,69 @@
 'use client';
-
-import { getTokenPayload, isTokenValid, removeInvalidToken } from '@/lib/auth';
 import {
+  type ReactNode,
   createContext,
   useCallback,
   useContext,
   useEffect,
   useState,
 } from 'react';
-
 interface AdminUser {
   id: number;
   nome: string;
   email: string;
   role: string;
+  canManageUsers?: boolean;
 }
-
-interface AdminContextType {
+interface Context {
   isAdmin: boolean;
   adminUser: AdminUser | null;
   token: string | null;
+  isLoading: boolean;
   login: (token: string, user: AdminUser) => void;
   logout: () => void;
-  isLoading: boolean;
 }
-
-const AdminContext = createContext<AdminContextType | undefined>(undefined);
-
-export function AdminProvider({ children }: { children: React.ReactNode }) {
-  const [adminUser, setAdminUser] = useState<AdminUser | null>(null);
-  const [token, setToken] = useState<string | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-
+const AdminContext = createContext<Context | undefined>(undefined);
+export function AdminProvider({ children }: { children: ReactNode }) {
+  const [adminUser, setUser] = useState<AdminUser | null>(null);
+  const [isLoading, setLoading] = useState(true);
+  const refresh = useCallback(async () => {
+    try {
+      const r = await fetch('/api/auth/profile', { cache: 'no-store' });
+      setUser(r.ok ? (await r.json()).user : null);
+    } catch {
+      setUser(null);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
   useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const savedToken = localStorage.getItem('adminToken');
-      if (savedToken) {
-        if (isTokenValid(savedToken)) {
-          const payload = getTokenPayload(savedToken);
-          if (payload && payload.role === 'admin') {
-            setAdminUser({
-              id: Number.parseInt(payload.userId),
-              nome: payload.email,
-              email: payload.email,
-              role: payload.role,
-            });
-            setToken(savedToken);
-          } else {
-            removeInvalidToken();
-          }
-        } else {
-          removeInvalidToken();
-        }
-      }
-      setIsLoading(false);
-    }
-  }, []);
-
-  const login = useCallback((newToken: string, user: AdminUser) => {
-    if (isTokenValid(newToken)) {
-      setToken(newToken);
-      setAdminUser(user);
-      localStorage.setItem('adminToken', newToken);
-    } else {
-      console.error('Token inválido fornecido no login');
-    }
-  }, []);
-
-  const logout = useCallback(() => {
-    setToken(null);
-    setAdminUser(null);
-    removeInvalidToken();
-  }, []);
-
-  useEffect(() => {
-    if (token) {
-      const interval = setInterval(() => {
-        if (!isTokenValid(token)) {
-          logout();
-        }
-      }, 60000); // Verificar a cada minuto
-
-      return () => clearInterval(interval);
-    }
-  }, [token, logout]);
-
-  const value = {
-    isAdmin: !!adminUser && adminUser.role === 'admin',
-    adminUser,
-    token,
-    login,
-    logout,
-    isLoading,
+    localStorage.removeItem('adminToken');
+    refresh();
+    const timer = setInterval(refresh, 60_000);
+    return () => clearInterval(timer);
+  }, [refresh]);
+  const login = (_token: string, user: AdminUser) => setUser(user);
+  const logout = async () => {
+    const r = await fetch('/api/auth/logout', { method: 'POST' });
+    if (r.ok) setUser(null);
   };
-
   return (
-    <AdminContext.Provider value={value}>{children}</AdminContext.Provider>
+    <AdminContext.Provider
+      value={{
+        isAdmin: !!adminUser,
+        adminUser,
+        token: adminUser ? 'cookie-session' : null,
+        isLoading,
+        login,
+        logout,
+      }}
+    >
+      {children}
+    </AdminContext.Provider>
   );
 }
-
 export function useAdmin() {
-  const context = useContext(AdminContext);
-  if (context === undefined) {
-    throw new Error('useAdmin must be used within an AdminProvider');
-  }
-  return context;
+  const value = useContext(AdminContext);
+  if (!value) throw new Error('AdminProvider necessário');
+  return value;
 }

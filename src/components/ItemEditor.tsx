@@ -1,22 +1,16 @@
 'use client';
 
+import { T } from '@/components/Language';
 import { useAdmin } from '@/contexts/AdminContext';
 import { Edit3, FileText, Image, Save } from 'lucide-react';
 import { useState } from 'react';
 import ColecaoSelector from './ColecaoSelector';
-import ImageUpload from './ImageUpload';
 import MediaManager from './MediaManager';
 
 interface BaseItem {
   id: number;
   titulo: string;
   imagem?: string;
-}
-
-interface ArtigoItem extends BaseItem {
-  resumo?: string;
-  conteudo?: string;
-  dataPublicacao?: string;
 }
 
 interface AcervoItem extends BaseItem {
@@ -28,45 +22,33 @@ interface AcervoItem extends BaseItem {
 
 interface Media {
   id?: number;
-  tipo: 'imagem' | 'iframe';
+  tipo: 'imagem' | 'iframe' | 'modelo3d';
   url: string;
   titulo?: string;
   ordem?: number;
 }
 
-type ItemType = ArtigoItem | AcervoItem;
+
 
 interface ItemEditorProps {
-  item: ItemType;
-  type: 'artigo' | 'acervo';
+  item: AcervoItem;
   onClose: () => void;
-  onSave: (item: ItemType) => void;
+  onSave: (item: AcervoItem) => void;
 }
 
 export default function ItemEditor({
   item,
-  type,
   onClose,
   onSave,
 }: ItemEditorProps) {
   const { token } = useAdmin();
 
   const [formData, setFormData] = useState<Record<string, any>>(() => {
-    if (type === 'artigo') {
-      const artigo = item as ArtigoItem;
-      return {
-        titulo: artigo.titulo,
-        resumo: artigo.resumo || '',
-        conteudo: artigo.conteudo || '',
-        imagem: artigo.imagem || '',
-      };
-    }
-    const acervo = item as AcervoItem;
     return {
-      titulo: acervo.titulo,
-      descricao: acervo.descricao || '',
-      colecao: acervo.colecao || '',
-      midias: acervo.midias || [],
+      titulo: item.titulo,
+      descricao: item.descricao || '',
+      colecao: item.colecao || '',
+      midias: item.midias || [],
     };
   });
 
@@ -82,13 +64,13 @@ export default function ItemEditor({
 
     try {
       const isNewItem = item.id === 0;
-      const baseUrl = type === 'artigo' ? '/api/artigos' : '/api/acervo';
+      const baseUrl = '/api/acervo';
       const url = isNewItem ? baseUrl : `${baseUrl}/${item.id}`;
       const method = isNewItem ? 'POST' : 'PUT';
 
       // Para acervo, definir a primeira imagem como principal
       const submitData = { ...formData };
-      if (type === 'acervo' && formData.midias?.length > 0) {
+      if (formData.midias?.length > 0) {
         const firstImage = formData.midias.find(
           (m: Media) => m.tipo === 'imagem',
         );
@@ -129,13 +111,6 @@ export default function ItemEditor({
     }));
   };
 
-  const handleImageChange = (imageUrl: string) => {
-    setFormData((prev: Record<string, any>) => ({
-      ...prev,
-      imagem: imageUrl,
-    }));
-  };
-
   const handleMediasChange = (medias: Media[]) => {
     setFormData((prev: Record<string, any>) => ({
       ...prev,
@@ -143,20 +118,7 @@ export default function ItemEditor({
     }));
   };
 
-  const typeConfig = {
-    artigo: {
-      title: 'Artigo',
-      fields: ['titulo', 'resumo', 'conteudo'],
-      imageLabel: 'Imagem do Artigo',
-    },
-    acervo: {
-      title: 'Item do Acervo',
-      fields: ['titulo', 'descricao', 'colecao'],
-      imageLabel: 'Imagens do Item',
-    },
-  };
 
-  const config = typeConfig[type];
 
   return (
     <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
@@ -164,7 +126,7 @@ export default function ItemEditor({
         <div className="bg-card border-b border-border px-8 py-6">
           <h2 className="text-3xl font-bold text-card-foreground flex items-center gap-3">
             <Edit3 size={28} className="text-muted-foreground" />
-            {item.id === 0 ? `Novo ${config.title}` : `Editar ${config.title}`}
+            {item.id === 0 ? `Novo Item do Acervo` : `Editar Item do Acervo`}
           </h2>
         </div>
 
@@ -188,7 +150,7 @@ export default function ItemEditor({
                       htmlFor="titulo"
                       className="text-base font-semibold text-card-foreground"
                     >
-                      Título
+                      <T text={'Título'} />{' '}
                     </label>
                     <span className="text-destructive text-sm">*</span>
                   </div>
@@ -200,58 +162,10 @@ export default function ItemEditor({
                     onChange={handleChange}
                     required
                     className="w-full px-4 py-4 text-card-foreground bg-background border border-input rounded focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent transition-all text-lg"
-                    placeholder={`Digite o título do ${type}`}
+                    placeholder="Digite o título do item"
                   />
                 </div>
 
-                {type === 'artigo' && (
-                  <>
-                    <div className="bg-card border border-border rounded p-6 shadow-sm">
-                      <div className="flex items-center gap-3 mb-4">
-                        <FileText size={20} className="text-muted-foreground" />
-                        <label
-                          htmlFor="resumo"
-                          className="text-base font-semibold text-card-foreground"
-                        >
-                          Resumo
-                        </label>
-                      </div>
-                      <textarea
-                        id="resumo"
-                        name="resumo"
-                        value={formData.resumo}
-                        onChange={handleChange}
-                        rows={4}
-                        className="w-full px-4 py-4 text-card-foreground bg-background border border-input rounded focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent transition-all resize-none"
-                        placeholder="Síntese que aparecerá na listagem de artigos..."
-                      />
-                    </div>
-
-                    <div className="bg-card border border-border rounded p-6 shadow-sm">
-                      <div className="flex items-center gap-3 mb-4">
-                        <Edit3 size={20} className="text-muted-foreground" />
-                        <label
-                          htmlFor="conteudo"
-                          className="text-base font-semibold text-card-foreground"
-                        >
-                          Conteúdo
-                        </label>
-                      </div>
-                      <textarea
-                        id="conteudo"
-                        name="conteudo"
-                        value={formData.conteudo}
-                        onChange={handleChange}
-                        rows={14}
-                        className="w-full px-4 py-4 text-card-foreground bg-background border border-input rounded focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent transition-all resize-none leading-relaxed"
-                        placeholder="Desenvolva aqui o conteúdo completo do artigo..."
-                      />
-                    </div>
-                  </>
-                )}
-
-                {type === 'acervo' && (
-                  <>
                     <div className="bg-card border border-border rounded p-6 shadow-sm">
                       <div className="flex items-center gap-3 mb-4">
                         <FileText size={20} className="text-muted-foreground" />
@@ -259,7 +173,7 @@ export default function ItemEditor({
                           htmlFor="descricao"
                           className="text-base font-semibold text-card-foreground"
                         >
-                          Descrição
+                          <T text={'Descrição'} />{' '}
                         </label>
                       </div>
                       <textarea
@@ -282,8 +196,6 @@ export default function ItemEditor({
                         }))
                       }
                     />
-                  </>
-                )}
               </div>
 
               <div className="xl:col-span-1">
@@ -291,23 +203,15 @@ export default function ItemEditor({
                   <div className="flex items-center gap-3 mb-6">
                     <Image size={20} className="text-muted-foreground" />
                     <h3 className="text-base font-semibold text-card-foreground">
-                      {config.imageLabel}
+                      Imagens do Item
                     </h3>
                   </div>
 
                   <div className="bg-muted/30 p-6 rounded border border-border">
-                    {type === 'artigo' ? (
-                      <ImageUpload
-                        currentImage={formData.imagem}
-                        onImageChange={handleImageChange}
-                        label=""
-                      />
-                    ) : (
                       <MediaManager
                         medias={formData.midias || []}
                         onChange={handleMediasChange}
                       />
-                    )}
                   </div>
                 </div>
               </div>
@@ -319,8 +223,8 @@ export default function ItemEditor({
           <div className="flex items-center justify-between">
             <div className="text-muted-foreground text-sm">
               {item.id === 0
-                ? `Criando novo ${type}`
-                : `Editando ${type} #${item.id}`}
+                ? `Criando novo item`
+                : `Editando item #${item.id}`}
             </div>
             <div className="flex gap-4">
               <button
@@ -328,7 +232,7 @@ export default function ItemEditor({
                 onClick={onClose}
                 className="px-6 py-3 border border-border text-muted-foreground transition-all font-medium"
               >
-                Cancelar
+                <T text={'Cancelar'} />{' '}
               </button>
               <button
                 type="submit"
@@ -337,7 +241,7 @@ export default function ItemEditor({
                 className="flex items-center gap-3 bg-primary text-primary-foreground px-8 py-3 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition-all font-medium shadow-sm"
               >
                 <Save size={18} />
-                {loading ? 'Processando...' : `Salvar ${config.title}`}
+                {loading ? 'Processando...' : `Salvar Item do Acervo`}
               </button>
             </div>
           </div>

@@ -3,12 +3,16 @@ import { prisma } from '@/lib/prisma';
 import { type NextRequest, NextResponse } from 'next/server';
 
 export const DELETE = withAuth(
-  async (request: NextRequest, user, context?: { params: { id: string } }) => {
+  async (
+    request: NextRequest,
+    user,
+    context: { params: Promise<{ id: string }> },
+  ) => {
     if (user.role !== 'admin') {
       return NextResponse.json({ error: 'Acesso negado' }, { status: 403 });
     }
 
-    if (!context?.params?.id) {
+    if (!(await context?.params)?.id) {
       return NextResponse.json(
         { error: 'ID da mídia é obrigatório' },
         { status: 400 },
@@ -18,7 +22,7 @@ export const DELETE = withAuth(
     try {
       await prisma.acervoMidia.update({
         where: {
-          id: Number.parseInt(context.params.id),
+          id: Number.parseInt((await context?.params)?.id ?? ''),
         },
         data: {
           ativo: false,

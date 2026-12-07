@@ -1,5 +1,6 @@
 'use client';
 
+import { T } from '@/components/Language';
 import { useAdmin } from '@/contexts/AdminContext';
 import { Image as ImageIcon, Link, Monitor, Trash2, X } from 'lucide-react';
 import Image from 'next/image';
@@ -7,7 +8,7 @@ import { useRef, useState } from 'react';
 
 interface Media {
   id?: number;
-  tipo: 'imagem' | 'iframe';
+  tipo: 'imagem' | 'iframe' | 'modelo3d';
   url: string;
   titulo?: string;
   ordem?: number;
@@ -296,7 +297,7 @@ export default function MediaManager({ medias, onChange }: MediaManagerProps) {
             {uploading ? 'Enviando...' : 'Adicionar imagens'}
           </p>
           <p className="text-xs text-muted-foreground">
-            Arraste ou clique para selecionar
+            <T text={'Arraste ou clique para selecionar'} />{' '}
           </p>
         </button>
 
@@ -308,7 +309,7 @@ export default function MediaManager({ medias, onChange }: MediaManagerProps) {
             className="w-full p-3 border border-border rounded-lg text-sm text-muted-foreground hover:bg-muted/50 transition-colors flex items-center justify-center gap-2"
           >
             <Link size={16} />
-            Adicionar URL externa
+            <T text={'Adicionar URL externa'} />{' '}
           </button>
         ) : (
           <div className="p-4 bg-muted/30 rounded-lg border border-border space-y-3">
@@ -324,7 +325,7 @@ export default function MediaManager({ medias, onChange }: MediaManagerProps) {
                     : 'bg-muted text-muted-foreground'
                 }`}
               >
-                Imagem
+                <T text={'Imagem'} />{' '}
               </button>
               <button
                 type="button"
@@ -337,7 +338,7 @@ export default function MediaManager({ medias, onChange }: MediaManagerProps) {
                     : 'bg-muted text-muted-foreground'
                 }`}
               >
-                Iframe
+                <T text={'Iframe'} />{' '}
               </button>
             </div>
 
@@ -358,7 +359,7 @@ export default function MediaManager({ medias, onChange }: MediaManagerProps) {
                 disabled={!urlData.url.trim()}
                 className="flex-1 bg-primary text-primary-foreground py-2 px-4 rounded text-sm disabled:opacity-50 transition-colors"
               >
-                Adicionar
+                <T text={'Adicionar'} />{' '}
               </button>
               <button
                 type="button"
@@ -369,7 +370,7 @@ export default function MediaManager({ medias, onChange }: MediaManagerProps) {
                 }}
                 className="px-4 py-2 border border-border text-muted-foreground rounded text-sm hover:bg-muted/50 transition-colors"
               >
-                Cancelar
+                <T text={'Cancelar'} />{' '}
               </button>
             </div>
           </div>

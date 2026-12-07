@@ -9,6 +9,17 @@ export async function GET() {
         ativo: true,
       },
       select: {
+        midias: {
+          where: { ativo: true },
+          orderBy: { ordem: 'asc' },
+          select: {
+            id: true,
+            tipo: true,
+            url: true,
+            titulo: true,
+            ordem: true,
+          },
+        },
         id: true,
         titulo: true,
         nome: true,
@@ -72,38 +83,41 @@ export const POST = withAuth(async (request: NextRequest, user) => {
 
     const proximaOrdem = (ultimoAcervo?.ordem || 0) + 1;
 
-    const acervo = await prisma.acervo.create({
-      data: {
-        titulo,
-        descricao,
-        imagem,
-        colecao,
-        ordem: proximaOrdem,
-        ativo: true,
-        usuarioId: Number.parseInt(user.userId),
-      },
-    });
-
-    if (midias && Array.isArray(midias) && midias.length > 0) {
-      await prisma.acervoMidia.createMany({
-        data: midias.map(
-          (midia: {
-            tipo: string;
-            url: string;
-            titulo?: string;
-            ordem?: number;
-          }) => ({
-            acervoId: acervo.id,
-            tipo: midia.tipo,
-            url: midia.url,
-            titulo: midia.titulo || '',
-            ordem: midia.ordem || 0,
-            ativo: true,
-          }),
-        ),
+    const acervo = await prisma.$transaction(async (tx) => {
+      const acervo = await tx.acervo.create({
+        data: {
+          titulo,
+          descricao,
+          imagem,
+          colecao,
+          ordem: proximaOrdem,
+          ativo: true,
+          usuarioId: Number.parseInt(user.userId),
+        },
       });
-    }
 
+      if (midias && Array.isArray(midias) && midias.length > 0) {
+        await tx.acervoMidia.createMany({
+          data: midias.map(
+            (midia: {
+              tipo: string;
+              url: string;
+              titulo?: string;
+              ordem?: number;
+            }) => ({
+              acervoId: acervo.id,
+              tipo: midia.tipo,
+              url: midia.url,
+              titulo: midia.titulo || '',
+              ordem: midia.ordem || 0,
+              ativo: true,
+            }),
+          ),
+        });
+      }
+
+      return acervo;
+    });
     return NextResponse.json(acervo, { status: 201 });
   } catch (error) {
     console.error('Erro ao criar item do acervo:', error);

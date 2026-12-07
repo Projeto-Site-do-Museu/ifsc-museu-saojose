@@ -1,22 +1,12 @@
 'use client';
 
-import { useState } from 'react';
+import { T } from '@/components/Language';
+import VideosNotion from '@/components/VideosNotion';
+import VideoGallery from '@/components/VideoGallery';
 import '../globals.css';
 import Footer from '@/components/Footer';
 
 export default function Home() {
-  const [modalContent, setModalContent] = useState('');
-  const [isOpen, setIsOpen] = useState(false);
-
-  const openModal = (content: string) => {
-    setModalContent(content);
-    setIsOpen(true);
-  };
-
-  const closeModal = () => {
-    setIsOpen(false);
-  };
-
   return (
     <div className="w-full overflow-hidden">
       {/* CABEÇALHO COM IMAGEM DE FUNDO + NAVEGAÇÃO */}
@@ -33,11 +23,16 @@ export default function Home() {
         <br />
         <br />
         <br />
-        <div className="mt-30 bg-black/30 backdrop-blur-md border border-black/30 rounded-2xl shadow-2xl p-6 sm:p-10 max-w-2xl mx-auto text-left pointer-events-auto">
-          <h1 className="text-4xl font-bold">Museu de São José</h1>
+        <div className="relative z-10 mt-30 bg-black/70 text-white backdrop-blur-md border border-black/30 rounded-2xl shadow-2xl p-6 sm:p-10 max-w-2xl mx-auto text-left pointer-events-auto">
+          <h1 className="text-4xl font-bold">
+            <T text={'Museu de São José'} />
+          </h1>
           <p className="text-lg mt-4 max-w-xl">
-            Descubra a história e a cultura da nossa região em um ambiente
-            acolhedor e educativo.
+            <T
+              text={
+                'Descubra a história e a cultura da nossa região em um ambiente acolhedor e educativo.'
+              }
+            />{' '}
           </p>
         </div>
       </header>
@@ -46,12 +41,15 @@ export default function Home() {
       <main className="w-full bg-background px-4 py-12 flex flex-col gap-12 items-center">
         {/* HORÁRIOS */}
         <section className="max-w-4xl w-full bg-white p-6 rounded-xl text-black">
-          <h2 className="text-2xl font-bold mb-4 text-center">Horários</h2>
+          <h2 className="text-2xl font-bold mb-4 text-center">
+            <T text={'Horários'} />
+          </h2>
           <p className="text-lg text-center">
-            O Museu de São José está aberto ao público de terça a domingo, das
-            8:00h às 18:00h. Planeje sua visita e aproveite para explorar as
-            exposições permanentes e temporárias que revelam a rica história e
-            cultura da nossa região.
+            <T
+              text={
+                'O Museu de São José está aberto ao público de terça a domingo, das 8:00h às 18:00h. Planeje sua visita e aproveite para explorar as exposições permanentes e temporárias que revelam a rica história e cultura da nossa região.'
+              }
+            />{' '}
           </p>
         </section>
 
@@ -71,14 +69,15 @@ export default function Home() {
 
           {/* Texto à direita */}
           <div className="w-full md:w-1/2 text-black text-center md:text-left">
-            <h2 className="text-2xl font-bold mb-4">Localização</h2>
+            <h2 className="text-2xl font-bold mb-4">
+              <T text={'Localização'} />
+            </h2>
             <p className="text-lg">
-              Estamos localizados no coração de São José, R. Gaspar Neves, 3175
-              - Centro, próximo à Praça Central. O acesso é fácil tanto para
-              pedestres quanto para quem vem de carro, com estacionamento
-              disponível nas proximidades. A localização privilegiada oferece
-              uma experiência cultural imersiva em um dos pontos mais charmosos
-              da cidade, o centro histórico de São José.
+              <T
+                text={
+                  'Estamos localizados no coração de São José, R. Gaspar Neves, 3175 - Centro, próximo à Praça Central. O acesso é fácil tanto para pedestres quanto para quem vem de carro, com estacionamento disponível nas proximidades. A localização privilegiada oferece uma experiência cultural imersiva em um dos pontos mais charmosos da cidade, o centro histórico de São José.'
+                }
+              />{' '}
             </p>
           </div>
         </section>
@@ -86,34 +85,26 @@ export default function Home() {
         {/* AGENDAMENTO */}
         <section className="max-w-4xl w-full bg-white p-6 rounded-xl text-black">
           <h2 className="text-2xl font-bold mb-4 text-center">
-            Agende sua visita
+            <T text={'Agende sua visita'} />{' '}
           </h2>
           <p className="text-lg text-center">
-            Para garantir uma experiência tranquila e personalizada,
-            recomendamos o agendamento prévio da sua visita, especialmente para
-            grupos e escolas. Entre em contato pelo telefone (48) 3247-0059.
+            <T
+              text={
+                'Para garantir uma experiência tranquila e personalizada, recomendamos o agendamento prévio da sua visita, especialmente para grupos e escolas. Entre em contato pelo telefone (48) 3247-0059.'
+              }
+            />{' '}
           </p>
+        </section>
+        <section id="videos" className="max-w-4xl w-full bg-white p-6 rounded-xl text-black scroll-mt-24">
+          <h2 className="text-2xl font-bold mb-4 text-center"><T text="Conheça o nosso Museu!" /></h2>
+          <VideosNotion />
+          <VideoGallery />
         </section>
       </main>
 
       {/* RODAPÉ */}
       <Footer />
 
-      {/* MODAL */}
-      {isOpen && (
-        <div className="fixed inset-0 flex items-center justify-center bg-black/50 z-50">
-          <div className="bg-white p-6 rounded-lg shadow-lg text-center max-w-lg mx-auto">
-            <p className="text-lg font-semibold text-black">{modalContent}</p>
-            <button
-              type="button"
-              className="mt-4 bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 transition duration-300"
-              onClick={closeModal}
-            >
-              Fechar
-            </button>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

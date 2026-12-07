@@ -2,6 +2,7 @@
 
 import CarouselCard from '@/components/CarouselCard';
 import ExpandedCard from '@/components/ExpandedCard';
+import { T } from '@/components/Language';
 import {
   Carousel,
   CarouselContent,
@@ -64,7 +65,7 @@ export default function InteractiveCarousel({
     return (
       <div className="flex justify-center items-center h-64">
         <p className="text-xl text-gray-700">
-          Nenhum item para exibir no carrossel.
+          <T text={'Nenhum item para exibir no carrossel.'} />{' '}
         </p>
       </div>
     );
@@ -92,7 +93,7 @@ export default function InteractiveCarousel({
               onClick={handleCloseExpandedCard}
               className="mt-4 text-sm text-accent hover:text-black"
             >
-              Fechar
+              <T text={'Fechar'} />{' '}
             </button>
           </div>
         )}

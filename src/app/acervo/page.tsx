@@ -1,18 +1,17 @@
+import { T } from '@/components/Language';
 import '../globals.css';
 import AcervoActions from '@/components/AcervoActions';
 import Footer from '@/components/Footer';
 import InteractiveCarousel, {
   type Item as CarouselItemData,
 } from '@/components/InteractiveCarousel';
+import { GET as getCarousel } from '../api/carousel/route';
+
+export const dynamic = 'force-dynamic';
 
 async function getCarouselData(): Promise<CarouselItemData[]> {
   try {
-    const response = await fetch(
-      `${process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000'}/api/carousel`,
-      {
-        cache: 'no-store',
-      },
-    );
+    const response = await getCarousel();
 
     if (!response.ok) {
       throw new Error(`HTTP error! status: ${response.status}`);
@@ -39,15 +38,17 @@ export default async function AcervoPage() {
           <div className="max-w-5xl w-full mx-auto px-6">
             <div className="bg-white/90 border border-gray-300 rounded-2xl shadow-lg shadow-gray-300/40 p-10 mb-12">
               <h1 className="text-5xl md:text-6xl font-bold font-michroma mb-6 leading-tight drop-shadow-lg text-center text-black">
-                Acervo
+                <T text={'Acervo'} />{' '}
                 <span className="sm:inline hidden">&nbsp;</span>
                 <span className="block sm:hidden" />
-                do museu
+                <T text={'do museu'} />{' '}
               </h1>
               <p className="text-lg md:text-2xl font-worksans font-medium drop-shadow-md text-center text-black">
-                O Museu Histórico de São José contém diversos itens em seu
-                acervo que contam um pouco mais sobre a história e cultura de
-                São José. Que tal conhecer?
+                <T
+                  text={
+                    'O Museu Histórico de São José contém diversos itens em seu acervo que contam um pouco mais sobre a história e cultura de São José. Que tal conhecer?'
+                  }
+                />{' '}
               </p>
             </div>
             <div className="max-w-full mx-auto px-0 md:px-4">
@@ -55,7 +56,9 @@ export default async function AcervoPage() {
                 <InteractiveCarousel items={carouselItems} />
               ) : (
                 <p className="text-center text-gray-500">
-                  Não foi possível carregar o carrossel de obras.
+                  <T
+                    text={'Não foi possível carregar o carrossel de obras.'}
+                  />{' '}
                 </p>
               )}
             </div>

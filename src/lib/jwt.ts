@@ -1,36 +1,39 @@
+import { randomUUID } from 'node:crypto';
 import jwt from 'jsonwebtoken';
 
-const JWT_SECRET = process.env.JWT_SECRET || '';
-const JWT_EXPIRES_IN = '7d';
+const JWT_EXPIRES_IN = '8h';
 const JWT_ALGORITHM = 'HS256';
 
-// Verificar se está usando a chave padrão em produção
-if (process.env.NODE_ENV === 'production' && JWT_SECRET === '') {
-  throw new Error(
-    'JWT_SECRET deve ser definida em produção. Chave padrão não é segura.',
-  );
+function jwtSecret() {
+  const secret = process.env.JWT_SECRET;
+  if (!secret || secret.length < 32) {
+    throw new Error('JWT_SECRET deve ter pelo menos 32 caracteres.');
+  }
+  return secret;
 }
 
 export interface JWTPayload {
   userId: string;
   email: string;
   role: string;
+  canManageUsers?: boolean;
   iat?: number;
   exp?: number;
 }
 
 export function generateToken(payload: JWTPayload): string {
-  return jwt.sign(payload, JWT_SECRET, {
+  return jwt.sign(payload, jwtSecret(), {
     expiresIn: JWT_EXPIRES_IN,
     algorithm: JWT_ALGORITHM,
     issuer: 'museu-sao-jose',
     audience: 'museu-admin',
+    jwtid: randomUUID(),
   });
 }
 
 export function verifyToken(token: string): JWTPayload | null {
   try {
-    const decoded = jwt.verify(token, JWT_SECRET, {
+    const decoded = jwt.verify(token, jwtSecret(), {
       algorithms: [JWT_ALGORITHM],
       issuer: 'museu-sao-jose',
       audience: 'museu-admin',

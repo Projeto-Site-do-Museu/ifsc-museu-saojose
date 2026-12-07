@@ -1,89 +1,68 @@
 import { generateToken } from '@/lib/jwt';
 import { prisma } from '@/lib/prisma';
+import {
+  digest,
+  emailValue,
+  errorResponse,
+  rateLimit,
+  sessionCookie,
+} from '@/lib/security';
 import bcrypt from 'bcryptjs';
-import { NextResponse } from 'next/server';
-
-export async function POST(request: Request) {
+import { type NextRequest, NextResponse } from 'next/server';
+export async function POST(request: NextRequest) {
   try {
-    const { email, senha } = await request.json();
-
-    // Validações básicas
-    if (!email || !senha) {
-      console.warn('Tentativa de login com campos vazios');
+    const { email: rawEmail, senha } = await request.json();
+    const email = emailValue(rawEmail);
+    if (
+      !(await rateLimit(`login:${email}`, 8)) ||
+      !(await rateLimit('login:global', 120))
+    )
       return NextResponse.json(
-        { error: 'Preencha todos os campos.' },
-        { status: 400 },
+        { error: 'Muitas tentativas. Tente novamente em 15 minutos.' },
+        { status: 429 },
       );
-    }
-
-    // Validar formato do email
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(email)) {
-      console.warn(`Tentativa de login com email inválido: ${email}`);
-      return NextResponse.json(
-        { error: 'Formato de email inválido.' },
-        { status: 400 },
-      );
-    }
-
-    // Buscar usuário no banco
-    const usuario = await prisma.usuario.findUnique({
-      where: {
-        email,
-        ativo: true,
-      },
-    });
-
-    if (!usuario) {
-      console.warn(`Tentativa de login com email não encontrado: ${email}`);
+    const account = await prisma.usuario.findUnique({ where: { email } });
+    const valid =
+      typeof senha === 'string' &&
+      Buffer.byteLength(senha) <= 72 &&
+      (await bcrypt.compare(
+        senha,
+        account?.senhaHash ||
+          '$2b$12$YQ8oELmQV0Iz45ByPPYkN.JR8VzG3krIkMNmxibHJmRTLVpy25wie',
+      ));
+    if (!valid || !account?.ativo || account.role !== 'admin')
       return NextResponse.json(
         { error: 'Credenciais inválidas.' },
         { status: 401 },
       );
-    }
-
-    // Verificar se o usuário é admin
-    if (usuario.role !== 'admin') {
-      console.warn(`Tentativa de login de usuário não-admin: ${email}`);
-      return NextResponse.json(
-        { error: 'Acesso restrito a administradores.' },
-        { status: 403 },
-      );
-    }
-
-    // Verificar senha
-    const senhaCorreta = await bcrypt.compare(senha, usuario.senhaHash);
-    if (!senhaCorreta) {
-      console.warn(`Tentativa de login com senha incorreta: ${email}`);
-      return NextResponse.json(
-        { error: 'Credenciais inválidas.' },
-        { status: 401 },
-      );
-    }
-
-    // Gerar token seguro
     const token = generateToken({
-      userId: usuario.id.toString(),
-      email: usuario.email,
-      role: usuario.role,
+      userId: String(account.id),
+      email: account.email,
+      role: account.role,
     });
-
-    console.log(`Login bem-sucedido para usuário: ${email}`);
-
-    return NextResponse.json({
-      token,
-      user: {
-        id: usuario.id,
-        nome: usuario.nome,
-        email: usuario.email,
-        role: usuario.role,
+    await prisma.adminSession.create({
+      data: {
+        tokenHash: digest(token),
+        usuarioId: account.id,
+        expiresAt: new Date(Date.now() + 8 * 3600_000),
       },
     });
-  } catch (error) {
-    console.error('Erro no login:', error);
-    return NextResponse.json(
-      { error: 'Erro interno do servidor' },
-      { status: 500 },
+    const response = NextResponse.json(
+      {
+        token,
+        user: {
+          id: account.id,
+          nome: account.nome,
+          email: account.email,
+          role: account.role,
+          canManageUsers: account.canManageUsers,
+        },
+      },
+      { headers: { 'Cache-Control': 'no-store' } },
     );
+    sessionCookie(response, token);
+    return response;
+  } catch (error) {
+    return errorResponse(error);
   }
 }

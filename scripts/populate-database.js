@@ -2,7 +2,7 @@ const { PrismaClient } = require('@prisma/client');
 const bcrypt = require('bcryptjs');
 const fs = require('node:fs');
 const path = require('node:path');
-const generator = require("generate-password");
+const { randomBytes } = require('node:crypto');
 const prisma = new PrismaClient();
 
 async function main() {
@@ -12,15 +12,7 @@ async function main() {
     // 1. Criar usuário admin
     console.log('👤 Criando usuário administrador...');
 
-
-    const senha = generator.generate({
-      length: 12,
-      numbers: true,
-      symbols: true,
-      uppercase: true,
-      lowercase: true
-    });
-    const adminPassword = `batatinha+${senha}` ;
+    const adminPassword = randomBytes(24).toString('base64url');
     const hashedPassword = await bcrypt.hash(adminPassword, 10);
 
     const admin = await prisma.usuario.upsert({

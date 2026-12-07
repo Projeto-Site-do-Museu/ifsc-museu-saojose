@@ -1,4 +1,49 @@
-# Documentação do Projeto
+# Museu Histórico de São José — entrega 2026.2
+
+## Rodar o site completo
+
+Use a branch `entrega-museu-2026-2` do repositório `Projeto-Site-do-Museu/ifsc-museu-saojose` ou extraia o ZIP completo em uma pasta. O pacote contém o catálogo importado do Notion, as imagens, os modelos GLB e os vídeos. Você precisa do Docker com contêineres Linux e do Docker Compose v2 com suporte a `--wait`. A primeira montagem pelo código precisa de internet para baixar as dependências e os dois modelos históricos externos. As execuções seguintes reutilizam imagens e volumes locais.
+
+~~~sh
+git clone --depth 1 --single-branch --branch entrega-museu-2026-2 https://github.com/Projeto-Site-do-Museu/ifsc-museu-saojose.git
+cd ifsc-museu-saojose
+~~~
+
+Abra o terminal na pasta que contém este README. No **Windows**, inicie o Docker Desktop e execute:
+
+~~~powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\Iniciar-Museu.ps1
+~~~
+
+Na **VM Linux** ou no macOS, execute:
+
+~~~sh
+sh Iniciar-Museu.sh
+~~~
+
+Abra **http://localhost:3100**. A inicialização cria credenciais locais em `.env.entrega`, prepara as tabelas do MySQL, instala o material de `acervo/` e espera a aplicação responder. As portas 3000 e 3306 podem permanecer fechadas. A porta 3100 deve estar livre. O banco e os uploads usam volumes persistentes. Para repetir um teste na mesma máquina, use o mesmo diretório e mantenha o arquivo de credenciais. No servidor da escola, para verificar antes da publicação, acesse pela própria VM ou por um túnel SSH (`ssh -L 3100:127.0.0.1:3100 usuario@servidor`). A publicação por domínio e HTTPS é uma etapa própria da administração da VM.
+
+## Conferir a entrega
+
+- Em `/acervo/completo`, confira as 216 fichas sem filtro, pesquise Remington e reproduza o vídeo da ficha.
+- Em `/exposicoes`, escolha uma peça, abra o modelo e arraste para girar.
+- Em `/about#videos`, reproduza Gilberto Gerlach. A exportação inclui 12 vídeos de galeria e um banner.
+- Em `/api/health`, o retorno esperado é `{"status":"ok"}`.
+- Para examinar a inicialização: `docker compose --env-file .env.entrega -f compose.entrega.yml logs preparar app`. No modo de apresentação privada, acrescente `-f compose.estado.yml` antes de `logs`.
+
+## Levar a versão em execução para a apresentação
+
+No PC que já roda a versão aprovada do museu na porta 3100, abra o PowerShell **na pasta Museu-Final**, com o Docker ligado e sem editar o acervo durante a exportação. Execute uma única vez:
+
+~~~powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\Exportar-Imagens.ps1 -ComEstadoLocal
+~~~
+
+Isso gera `imagens-docker.tar` com as imagens em execução e a pasta privada `estado-local` com o banco e os uploads. No PC do professor, **extraia primeiro o pacote completo** e ponha o TAR e essa pasta ao lado de `Iniciar-Museu.ps1`. Execute o mesmo comando de inicialização do Windows. A importação usa um projeto Docker próprio, precisa de volumes novos na primeira restauração e preserva os dados nas próximas aberturas. A instalação pelo TAR requer a mesma arquitetura de CPU da máquina de origem. Recursos externos, como o mapa, dependem de internet.
+
+Para o grupo e para revisão use o pacote de código e catálogo ou o clone. O snapshot privado contém registros internos e deve ficar fora do Git e de links públicos. Para levar só as imagens prontas, execute o exportador sem o parâmetro `-ComEstadoLocal`. Reserve espaço para o TAR, a extração e os volumes. No PC de origem, continue usando o projeto `museu-ensaio-csv` que já atende na porta 3100.
+
+## Documentação complementar
 
 ## Visão Geral
 Este projeto é uma landing page responsiva para o Museu Histórico de São José, desenvolvida com **Next.js** e **Tailwind CSS**. O objetivo é proporcionar uma experiência imersiva para os visitantes, incluindo um **tour 3D interativo**.
@@ -10,320 +55,92 @@ Este projeto é uma landing page responsiva para o Museu Histórico de São Jos�
 - **Three.js** (para o tour 3D)
 - **Docker** (Containerização)
 
-## Como Rodar o Projeto
-### 1. Clonar o Repositório
-```bash
-git clone https://github.com/Projeto-Site-do-Museu/ProjetoMuseu
-cd nome-do-projeto
-```
+## Rodar com Docker
 
-### 2. Instalar Dependências
-```bash
-npm install
-# ou
-yarn install
-```
+Na pasta que contém o Dockerfile, copie o arquivo de configuração.
 
-### 3. Rodar o Servidor de Desenvolvimento
-```bash
-npm run dev
-# ou
-yarn dev
-```
+~~~powershell
+Copy-Item .env.example .env
+~~~
 
-Acesse `http://localhost:3000` no navegador para ver a aplicação em funcionamento.
+No arquivo local, defina a mesma senha em MY_SECRET_PW e na URL do MySQL, gere um JWT_SECRET aleatório com pelo menos 32 caracteres e ajuste APP_ORIGIN para http://localhost:3000. Mantenha o host mysql em DATABASE_URL. No PowerShell, o comando abaixo gera uma sequência aleatória para usar como segredo.
 
-### 4. Rodar o Projeto com Docker
+~~~powershell
+[guid]::NewGuid().ToString('N')
+~~~
 
-#### Ambiente de Desenvolvimento
-Para rodar o projeto em ambiente de desenvolvimento com Docker (com hot reload):
+Com o Docker em funcionamento, execute uma linha por vez na primeira instalação.
 
-```bash
-docker-compose -f docker-compose.dev.yml up --build
-```
+~~~sh
+docker compose build app
+docker compose up -d mysql
+docker compose run --rm app npx prisma migrate deploy
+docker compose up -d app
+docker compose ps
+~~~
 
-Este comando irá:
-- Construir a imagem Docker para desenvolvimento
-- Montar o código-fonte como um volume para permitir hot reload
-- Iniciar o servidor de desenvolvimento com `next dev`
+Abra http://localhost:3000. Para a aula, um banco vazio pode receber o catálogo local com o comando abaixo. A carga usa as fichas e fotografias presentes na entrega e só roda em banco sem peças. Em produção, use a sincronização da base do museu.
 
-Acesse `http://localhost:3000` no navegador para ver a aplicação em funcionamento.
+~~~sh
+docker compose run --rm app node scripts/demo-acervo.mjs
+~~~
 
-#### Ambiente de Produção
-Para rodar o projeto em ambiente de produção com Docker:
+Use docker compose down para encerrar e docker compose up -d para iniciar novamente no mesmo PC. O MySQL e os anexos usam volumes persistentes. Para levar cadastros existentes para outro servidor, transporte também o backup do banco e dos uploads.
 
-```bash
-docker-compose up --build
-```
+## Importar uma exportação CSV do Notion
 
-Este comando irá:
-- Construir a imagem Docker para produção
-- Executar o build da aplicação
-- Iniciar o servidor otimizado com `next start`
+O ZIP original e o pacote preparado ficam fora desta pasta. O site usa MySQL e o volume de uploads para servir o catálogo. As fotografias ganham miniaturas e cópias WebP com no máximo 1600 px. Os modelos GLB são servidos quando o visitante abre o visualizador.
 
-Acesse `http://localhost:3000` no navegador para ver a aplicação em funcionamento.
+Na pasta do projeto, o pacote fornecido para o ensaio pode ser aberto em um segundo ambiente Docker. Inicie primeiro o site original. O comando abaixo requer Python 3, Docker Desktop e a configuração local do projeto.
 
-### 5. Rodar o Servidor definitivo sem Docker
+~~~powershell
+python scripts/ensaiar-exportacao.py ../teste-acervo/pacote
+~~~
 
-Inicialmente, execute: 
+Na primeira execução o script copia banco e uploads do site em uso para volumes próprios. Em seguida, aplica as migrações e roda a mesma importação duas vezes na cópia. O ensaio fica em http://localhost:3100/acervo/completo e o acervo 3D em http://localhost:3100/exposicoes. Para encerrar esse ambiente, execute:
 
-```bash
-npm run build
-```
+~~~powershell
+docker compose -f docker-compose.yml -f compose.ensaio.yml -p museu-ensaio-csv down
+~~~
 
-Este comando irá gerar uma versão otimizada do site, porém qualquer erro no código pode impossibilitar o build e deve ser corrigido
+Para preparar outra exportação, use Python 3 com Pillow e o executável heif-convert (libheif) disponível no PATH. Use um diretório separado por exportação. O arquivo catalogo.json só é substituído depois de todas as conversões concluírem.
 
-após o build
+~~~powershell
+python scripts/preparar-exportacao.py caminho/para/exportacao.zip ../teste-acervo/novo-pacote
+python scripts/ensaiar-exportacao.py ../teste-acervo/novo-pacote
+~~~
 
-```bash
-npm run start
-```
+O importador identifica cada registro pela URL de origem. Bloqueia URLs duplicadas, registros importados ausentes e correspondências ambíguas com o catálogo local. A coluna Add controla a publicação. Uma célula vazia de foto ou modelo preserva a mídia anterior. A opção --substituir-demo arquiva somente as fichas da carga de demonstração. O importador antigo import-acervo.ts limpa as tabelas e não faz parte deste fluxo.
 
-Acesse `http://localhost:3000` no navegador para ver a aplicação em funcionamento.
+## Acervo do Notion
 
-### 6. Banco de Dados: MySQL + Prisma
+O responsável pelo espaço cria uma integração interna de leitura, concede acesso à base **Metadados - acervo (2026.2)** e configura NOTION_TOKEN no ambiente de hospedagem. O identificador da tabela está no arquivo de exemplo. A equipe deve confirmar se a marca **Add** identifica peças autorizadas para publicação. A integração lê somente fichas marcadas.
 
-#### Dependências
+Com as migrações aplicadas, teste a primeira sincronização e só depois ative a execução a cada hora.
 
-- [MySQL](https://www.mysql.com/) (Servidor de banco de dados relacional)
-- [Prisma ORM](https://www.prisma.io/) (`prisma` e `@prisma/client`)
-- [bcryptjs](https://www.npmjs.com/package/bcryptjs) (para hash de senhas)
+~~~sh
+docker compose --profile notion run --rm notion node scripts/sync-notion.mjs
+docker compose --profile notion up -d notion
+docker compose logs --tail=20 notion
+~~~
 
-Instale as dependências do Prisma no projeto:
+Confira uma ficha em /acervo/completo, a coleção, a capa e o modelo, quando disponível. Uma alteração de título deve atualizar a mesma peça. Desmarcar Add retira a ficha sincronizada da exibição após a próxima leitura completa. Uma falha mantém a última versão publicada. O cadastro local só é associado automaticamente na primeira leitura quando o número de inventário identifica um único registro. Revise correspondências sem número antes de combinar catálogos.
 
-```bash
-npm install prisma @prisma/client bcryptjs
-npx prisma init
-```
+**Mídia.** Arquivos de imagem anexados no Notion são copiados para o volume de uploads. Uma fotografia já presente em public/imagens/acervo é reutilizada quando os bytes coincidem. Links do Drive ficam na ficha para consulta. Uma pasta compartilhada exige a identificação da capa pela equipe. O campo Modelo 3D aceita GLB ou um link HTTPS para o visualizador. A ficha abre o modelo mediante clique.
 
-#### Configuração do MySQL
+**Administração.** O painel continua em /admin para convites, contas, traduções e edição do conteúdo local. Fichas sincronizadas devem ser atualizadas pelo Notion.
 
-1. **Instale o MySQL** (caso não tenha):
 
-   ```bash
-   sudo apt update
-   sudo apt install mysql-server
-   ```
+## Manutenção
 
-2. **Crie um usuário e banco de dados:**
+O esquema do banco está em prisma/schema.prisma e as migrações em prisma/migrations. As tabelas históricas de artigos e contagem de visitas foram preservadas. O procedimento de produção, backup e administração está em [DEPLOYMENT.md](DEPLOYMENT.md).
 
-   ```bash
-   sudo mysql
-   ```
+## Atualizar os vídeos do Notion
 
-   No prompt do MySQL:
+A versão entregue já inclui os vídeos preparados. O Docker não precisa do ZIP original, do Python nem do FFmpeg para exibi-los. Para atualizar a partir de outra exportação com a mesma tabela, use Python 3.11 ou superior com Pillow instalado e FFmpeg no PATH:
 
-   ```sql
-   CREATE USER 'admin'@'localhost' IDENTIFIED BY 'password';
-   CREATE DATABASE database_museu;
-   GRANT ALL PRIVILEGES ON database_museu.* TO 'admin'@'localhost';
-   FLUSH PRIVILEGES;
-   EXIT;
-   ```
+~~~powershell
+python scripts/preparar-videos.py "C:\caminho\videos.zip"
+~~~
 
-3. **Configure a string de conexão no arquivo `.env`:**
-
-   ```env
-   DATABASE_URL="mysql://admin:password@localhost:3306/database_museu"
-   ```
-
-#### Comandos Prisma
-
-- **Gerar as tabelas no banco:**
-
-  ```bash
-  npx prisma migrate dev --name init
-  ```
-
-- **Visualizar e editar dados via interface web:**
-
-  ```bash
-  npx prisma studio
-  ```
-
-- **Gerar o client do Prisma (após alterar o schema):**
-
-  ```bash
-  npx prisma generate
-  ```
-
-#### Boas Práticas
-
-- **Nunca salve senhas em texto puro**: Sempre utilize hash (exemplo: `bcryptjs`).
-- **Versione o schema do banco**: Use migrations do Prisma para manter o histórico das alterações.
-- **Use variáveis de ambiente**: Nunca exponha senhas ou dados sensíveis no código.
-- **Faça backup regular do banco**: Especialmente em produção.
-- **Utilize o Prisma Client para todas as queries**: Evita SQL Injection e facilita manutenção.
-- **Mantenha o schema.prisma atualizado**: Sempre que alterar entidades ou relacionamentos.
-
-#### Acesso ao Banco de Dados
-
-- **Acesso via terminal:**
-
-  ```bash
-  mysql -u admin -p -h localhost -P 3306 database_museu
-  ```
-
-- **Acesso via Prisma Studio:**
-
-  ```bash
-  npx prisma studio
-  ```
-
-### Como gerar o hash da senha do admin
-
-Para criar um usuário admin manualmente no banco, você precisa gerar o hash da senha.  
-No terminal, execute:
-
-```sh
-node
-```
-E então, dentro do prompt do Node.js, digite:
-
-```js
-const bcrypt = require('bcryptjs');
-bcrypt.hashSync('ifsc.br.museu!##&', 10);
-```
-O resultado será o hash da senha. Use esse valor no campo `senhaHash` ao criar o usuário admin no banco de dados.
-
-#### Referências
-
-- [Documentação Prisma](https://www.prisma.io/docs/)
-- [Documentação MySQL](https://dev.mysql.com/doc/)
-- [Prisma + Next.js](https://www.prisma.io/docs/guides/development-environment/nextjs)
-
----
-
-**Observação:**  
-Sempre que alterar o arquivo `prisma/schema.prisma`, rode `npx prisma migrate dev` para atualizar o banco de dados.
-
-
-# Boas práticas
-
-### O projeto foi criado em Next.JS com Tailwind.CSS, utilizando conceitos de MobileFirst.
-Em resumo, caso altere a estrutura do código, tome *MUITO* cuidado para não alterar as boas práticas.
-Toda a responsividade do site gira em torno do MobileFirst. Os estilos em comum permanecem inalterados, mas os estilos que são diferentes para mobile e web devem ser feitos da seguinte forma:
-
-ClassName=" estilo-para-mobile md:estilo-para-web"
-
-mantendo esta estrutura a responsividade do site deve ser facilmente ajustada.
-
-#Utilize apenas as novas versões do Next!
-
-todas as maiores funcionalidades do site estão feitas conforme as boas práticas das versões mais recentes do next, então, em caso de novas alterações, olhe para o restante do código e não adicione nenhuma sintaxe nova, pois provavelmente estará errada.
-
-# Futuras alterações 
-
-O site foi desenhado para que todos as imagens e textos sejam dinamicos a partir de uma API. Esta API deve ser criada, juntamente ao banco de dados e uma interface gráfica para o gestor administrar o site de forma simples e segura apenas realizando requisições para a API. Após a conclusão da mesma, os Mocks de imagens e texto do site devem ser substituidos pelo retorno da requisição para a API, tornando o site dinâmico às alterações.
-
-## Estrutura do Projeto
-```
-/
-├── components/       # Componentes reutilizáveis
-├── public/           # Arquivos estáticos (imagens, fontes)
-├── src/              # Diretório fonte do projeto
-|   ├── app/          # Páginas da aplicação
-│     ├── globals.css # arquivo css geral (utilizar apenas para configurações globais, para estilizações de pagina utilizar as classes tailwind.)
-│     ├── page.tsx    # Página principal (Home)
-│     ├── about       # pagina sobre
-│     ├── acervo      # pagina acervo
-│     ├── tour        # pagina tour3D
-│     ├── ...         # dentre outros
-|   ├── components/   # Diretório dos componentes
-│     ├── footer.tsx  # Footer do site
-│     ├── header.tsx  # header do site
-│     ├── tour3D.tsc  # componente do tour 3D
-│     ├── ...         # dentre outros
-├── package.json      # Configuração de dependências
-├── tsconfig.json     # Configuração do TypeScript
-├── next.config.js    # Configuração do Next.js
-├── Dockerfile        # Configuração Docker para produção
-├── Dockerfile.dev    # Configuração Docker para desenvolvimento
-├── docker-compose.yml       # Configuração docker-compose para produção
-└── docker-compose.dev.yml   # Configuração docker-compose para desenvolvimento
-```
-
-## Diagrama do Banco de Dados
-```mermaid
-erDiagram
-    Usuario {
-        Int id PK "autoincrement()"
-        String nome
-        String email "unique"
-        String senhaHash
-        String role
-        Boolean ativo
-        DateTime createdAt
-        DateTime updatedAt
-    }
-    Artigo {
-        Int id PK "autoincrement()"
-        String titulo
-        String resumo "optional"
-        String conteudo "longtext"
-        String imagem "optional"
-        String video "optional"
-        DateTime dataPublicacao "optional"
-        Boolean ativo
-        DateTime createdAt
-        DateTime updatedAt
-        Int usuarioId FK
-    }
-    Acervo {
-        Int id PK "autoincrement()"
-        String titulo
-        String descricao "optional"
-        String imagem "optional"
-        String video "optional"
-        Int ordem "optional"
-        Boolean ativo
-        DateTime createdAt
-        DateTime updatedAt
-        Int usuarioId FK
-    }
-    VideoEspecial {
-        Int id PK "autoincrement()"
-        String titulo
-        String descricao "optional"
-        String tipo
-        String video
-        String thumbnail "optional"
-        Int ordem "optional"
-        Boolean ativo
-        DateTime createdAt
-        DateTime updatedAt
-        Int usuarioId FK
-    }
-    ContadorVisitante {
-        Int id PK "autoincrement()"
-        Int contador
-        DateTime dataRegistro
-        String ipOrigem "optional"
-        String userAgent "optional"
-        DateTime createdAt
-    }
-    Configuracao {
-        Int id PK "autoincrement()"
-        String chave "unique"
-        String valor
-        String descricao "optional"
-        DateTime createdAt
-        DateTime updatedAt
-    }
-
-    Usuario ||--o{ Artigo : "escreve"
-    Usuario ||--o{ Acervo : "gerencia"
-    Usuario ||--o{ VideoEspecial : "administra"
-```
-
-## Padrões e Boas Práticas
-- **Componentização**: Componentes reutilizáveis para facilitar a manutenção.
-- **Responsividade**: Uso de Tailwind CSS para adaptação a diferentes tamanhos de tela.
-- **Code Style**: Uso de **ESLint e Prettier** para manter a uniformidade do código.
-- **Performance**: Imagens otimizadas e uso de **lazy loading**.
-
-## Considerações Finais
-Caso precise adicionar novas funcionalidades ou realizar manutenção, siga os padrões estabelecidos e consulte a documentação do Next.js e Tailwind CSS.
-
-
-
+O script lê as linhas com Add marcado, reaproveita os MP4 idênticos da pasta pública e prepara os novos vídeos e suas capas. O catálogo gerado em `src/lib/videos-notion.json` acompanha a próxima compilação do site. Os vínculos com as fichas estão em `src/components/VideosNotion.tsx`.

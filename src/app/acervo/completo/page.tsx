@@ -2,6 +2,7 @@
 
 import Footer from '@/components/Footer';
 import GallerySection from '@/components/GallerySection';
+import { T } from '@/components/Language';
 
 export default function PaginaAcervoCompleto() {
   return (
@@ -14,13 +15,14 @@ export default function PaginaAcervoCompleto() {
           <div className="w-full flex flex-col items-center justify-center mt-16 mb-12">
             <div className="bg-white/90 border border-gray-200 rounded-2xl shadow-md px-8 py-8 max-w-2xl text-center">
               <h1 className="text-4xl font-bold text-primary mb-4">
-                Acervo Completo
+                <T text={'Acervo Completo'} />{' '}
               </h1>
               <p className="text-lg text-gray-700 font-medium">
-                Explore nossa galeria de arte, onde obras e peças selecionadas
-                contam a história e a cultura de São José. Cada exposição é um
-                convite para apreciar a criatividade, a memória e a diversidade
-                artística do nosso acervo.
+                <T
+                  text={
+                    'Explore nossa galeria de arte, onde obras e peças selecionadas contam a história e a cultura de São José. Cada exposição é um convite para apreciar a criatividade, a memória e a diversidade artística do nosso acervo.'
+                  }
+                />{' '}
               </p>
             </div>
           </div>

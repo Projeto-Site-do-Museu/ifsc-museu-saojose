@@ -30,7 +30,7 @@ export async function GET() {
 
     const carouselData = acervos.map((acervo) => {
       const thumbnailUrl =
-        acervo.midias[0]?.url || acervo.imagem || '/imgs/placeholder.jpg';
+        acervo.midias[0]?.url || acervo.imagem || '/imgs/logo.png';
 
       return {
         id: acervo.id,

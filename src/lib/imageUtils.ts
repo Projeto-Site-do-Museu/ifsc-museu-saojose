@@ -1,75 +1,70 @@
 import { unlink } from 'node:fs/promises';
-import { join } from 'node:path';
+import { safePath, uploadRoot } from './fileUtils';
 import { verifyToken } from './jwt';
-
+import { prisma } from './prisma';
+import { digest } from './security';
 export async function deleteLocalImage(
   imageUrl: string | null | undefined,
   token: string | null | undefined,
 ): Promise<{ success: boolean; error?: string }> {
-  if (!token) {
-    return { success: false, error: 'Token de autenticação obrigatório' };
-  }
-
-  const user = verifyToken(token);
-  if (!user) {
-    return { success: false, error: 'Token inválido ou expirado' };
-  }
-
-  if (!imageUrl) {
-    return { success: false, error: 'URL da imagem é obrigatória' };
-  }
-
-  if (!imageUrl.startsWith('/api/images/') && !imageUrl.startsWith('/imgs/')) {
+  if (!token || !verifyToken(token))
+    return { success: false, error: 'Token inválido' };
+  const session = await prisma.adminSession.findUnique({
+    where: { tokenHash: digest(token) },
+  });
+  if (!session || session.expiresAt <= new Date())
+    return { success: false, error: 'Token expirado' };
+  const user = await prisma.usuario.findUnique({
+    where: { id: session.usuarioId },
+  });
+  if (!user?.ativo || user.role !== 'admin')
+    return { success: false, error: 'Permissão insuficiente' };
+  if (
+    typeof imageUrl !== 'string' ||
+    !/^\/api\/images\/[a-zA-Z0-9_-][a-zA-Z0-9._-]*$/.test(imageUrl) ||
+    imageUrl.includes('..')
+  )
     return {
       success: false,
-      error: 'Apenas imagens locais podem ser deletadas',
+      error: 'URL de imagem inválida ou arquivo original protegido',
     };
-  }
-
+  const references = await Promise.all([
+    prisma.acervo.count({
+      where: { OR: [{ imagem: imageUrl }, { imagemCapa: imageUrl }] },
+    }),
+    prisma.acervoMidia.count({ where: { url: imageUrl } }),
+    prisma.artigo.count({ where: { imagem: imageUrl } }),
+    prisma.videoEspecial.count({ where: { thumbnail: imageUrl } }),
+  ]);
+  if (references.some(Boolean))
+    return {
+      success: false,
+      error: 'Imagem vinculada a conteúdo; arquivo preservado.',
+    };
   try {
-    let fileName: string;
-
-    if (imageUrl.startsWith('/api/images/')) {
-      fileName = imageUrl.replace('/api/images/', '');
-    } else {
-      fileName = imageUrl.replace('/imgs/', '');
-    }
-
-    const filePath = join(process.cwd(), 'uploads', fileName);
-
-    await unlink(filePath);
-
-    console.log(`Imagem deletada com sucesso: ${fileName}`);
+    await unlink(safePath(uploadRoot(), imageUrl.slice('/api/images/'.length)));
     return { success: true };
-  } catch (error) {
-    console.error('Erro ao deletar arquivo:', error);
-    return { success: false, error: 'Erro ao deletar arquivo físico' };
+  } catch {
+    return { success: false, error: 'Arquivo não encontrado ou protegido.' };
   }
 }
-
 export async function deleteMultipleLocalImages(
-  imageUrls: string[],
+  urls: string[],
   token: string | null | undefined,
-): Promise<{
-  success: boolean;
-  deletedCount: number;
-  errors: string[];
-}> {
-  const errors: string[] = [];
-  let deletedCount = 0;
-
-  for (const imageUrl of imageUrls) {
-    const result = await deleteLocalImage(imageUrl, token);
-    if (result.success) {
-      deletedCount++;
-    } else {
-      errors.push(result.error || `Erro ao deletar ${imageUrl}`);
-    }
-  }
-
+) {
+  if (urls.length > 50)
+    return {
+      success: false,
+      deletedCount: 0,
+      errors: ['Máximo de 50 imagens.'],
+    };
+  const results = [];
+  for (const url of urls) results.push(await deleteLocalImage(url, token));
   return {
-    success: deletedCount > 0,
-    deletedCount,
-    errors,
+    success: results.some((r) => r.success),
+    deletedCount: results.filter((r) => r.success).length,
+    errors: results
+      .filter((r) => !r.success)
+      .map((r) => r.error || 'Falha na exclusão'),
   };
 }

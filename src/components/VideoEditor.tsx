@@ -1,5 +1,6 @@
 'use client';
 
+import { T } from '@/components/Language';
 import { useAdmin } from '@/contexts/AdminContext';
 import { Edit3, Save, Upload } from 'lucide-react';
 import { useEffect, useState } from 'react';
@@ -100,7 +101,9 @@ export default function VideoEditor({
 
             <div>
               {/* biome-ignore lint/a11y/noLabelWithoutControl: <explanation> */}
-              <label className="block text-sm font-medium mb-1">Título</label>
+              <label className="block text-sm font-medium mb-1">
+                <T text={'Título'} />
+              </label>
               <input
                 value={titulo}
                 onChange={(e) => setTitulo(e.target.value)}
@@ -112,7 +115,7 @@ export default function VideoEditor({
             <div>
               {/* biome-ignore lint/a11y/noLabelWithoutControl: <explanation> */}
               <label className="block text-sm font-medium mb-1">
-                Arquivo de Vídeo (MP4)
+                <T text={'Arquivo de Vídeo (MP4)'} />{' '}
               </label>
               <div className="border border-dashed p-6 rounded text-center cursor-pointer hover:bg-gray-50 relative">
                 <input
@@ -134,7 +137,7 @@ export default function VideoEditor({
               </div>
               {!isNewItem && item?.video && (
                 <p className="text-xs text-gray-500 mt-1">
-                  Atual: {item.video}
+                  <T text={'Atual:'} /> {item.video}
                 </p>
               )}
             </div>
@@ -142,7 +145,7 @@ export default function VideoEditor({
             <div>
               {/* biome-ignore lint/a11y/noLabelWithoutControl: <explanation> */}
               <label className="block text-sm font-medium mb-1">
-                Descrição
+                <T text={'Descrição'} />{' '}
               </label>
               <textarea
                 value={descricao}
@@ -159,7 +162,7 @@ export default function VideoEditor({
               onClick={onClose}
               className="px-4 py-2 border rounded"
             >
-              Cancelar
+              <T text={'Cancelar'} />{' '}
             </button>
             <button
               type="submit"

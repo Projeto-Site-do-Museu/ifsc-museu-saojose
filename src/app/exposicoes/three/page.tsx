@@ -1,11 +1,5 @@
-import dynamic from 'next/dynamic';
+import { redirect } from 'next/navigation';
 
-const ThreeScene = dynamic(() => import('@/components/ThreeScene'), {
-  ssr: false,
-});
-
-const ThreePage = () => {
-  return <ThreeScene />;
-};
-
-export default ThreePage;
+export default function Page() {
+  redirect('/exposicoes');
+}

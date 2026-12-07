@@ -23,3 +23,17 @@ Thumbs.db
 *.temp
 coverage/
 .cache/
+
+uploads/
+dados_acervo/
+# Antigos modelos de demonstração, sem ficha correspondente.
+public/modelos-3d/dunot.*
+public/modelos-3d/objeto.glb
+
+acervo/
+.env.entrega
+imagens-docker.tar*
+.git/
+
+estado-local/
+estado-parcial-*/

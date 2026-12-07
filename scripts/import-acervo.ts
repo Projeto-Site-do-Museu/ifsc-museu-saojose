@@ -24,7 +24,7 @@ interface CSVRow {
   'Nº de Inventário': string;
   'Período/Época': string;
   Responsável: string;
-  'Técnica': string;
+  Técnica: string;
   URL: string;
   'URL Adicional': string;
 }
@@ -55,7 +55,10 @@ function parseLocalOrigem(localText: string | null) {
     return { cidadeOrigem: null, estadoOrigem: null, paisOrigem: 'Brasil' };
   }
 
-  const parts = cleaned.split('-').map((part) => part.trim()).filter(Boolean);
+  const parts = cleaned
+    .split('-')
+    .map((part) => part.trim())
+    .filter(Boolean);
   if (parts.length === 1) {
     return { cidadeOrigem: parts[0], estadoOrigem: null, paisOrigem: 'Brasil' };
   }
@@ -133,11 +136,16 @@ function resolveImagePaths(
 
   for (const candidate of candidates) {
     const baseName = path.basename(candidate).trim();
-    const key = path.basename(baseName, path.extname(baseName)).trim().toLowerCase();
+    const key = path
+      .basename(baseName, path.extname(baseName))
+      .trim()
+      .toLowerCase();
     const matched = availableImages.get(key);
 
     if (!matched) {
-      console.warn(`⚠️ Imagem não encontrada no diretório de imagens: ${baseName}`);
+      console.warn(
+        `⚠️ Imagem não encontrada no diretório de imagens: ${baseName}`,
+      );
       continue;
     }
 
@@ -180,7 +188,12 @@ async function getOrCreateAdminUser() {
 async function main() {
   const dadosDir = path.join(process.cwd(), 'dados_acervo');
   const dadosImagensDir = path.join(dadosDir, 'imagens');
-  const publicAcervoDir = path.join(process.cwd(), 'public', 'imagens', 'acervo');
+  const publicAcervoDir = path.join(
+    process.cwd(),
+    'public',
+    'imagens',
+    'acervo',
+  );
   const csvPath = fs.existsSync(path.join(dadosDir, 'Metadados.csv'))
     ? path.join(dadosDir, 'Metadados.csv')
     : path.join(dadosDir, 'metadados.csv');
@@ -197,13 +210,19 @@ async function main() {
   const admin = await getOrCreateAdminUser();
 
   console.log('🧹 Limpando acervo antigo...');
+  if (process.env.NODE_ENV === 'production' || process.env.ALLOW_DESTRUCTIVE_IMPORT !== 'true') {
+    throw new Error('Importação destrutiva bloqueada. Use uma cópia do banco e ALLOW_DESTRUCTIVE_IMPORT=true.');
+  }
   await prisma.acervoMidia.deleteMany();
   await prisma.acervo.deleteMany();
   console.log('✅ Acervo antigo apagado.');
 
   // Normaliza cabeçalhos do CSV (remove BOM, trim, lowercase) e faz mapeamento
   const normalize = (s: string | undefined) =>
-    (s || '').replace(/\uFEFF/g, '').trim().toLowerCase();
+    (s || '')
+      .replace(/\uFEFF/g, '')
+      .trim()
+      .toLowerCase();
 
   const findField = (data: Record<string, string>, expected: string) => {
     const target = normalize(expected);
@@ -231,21 +250,42 @@ async function main() {
           Nome: findField(data, 'Nome'),
           Acervo: findField(data, 'Acervo'),
           Add: findField(data, 'Add'),
-          'Arquivos e mídia': findField(data, 'Arquivos e mídia') || findField(data, 'Arquivos e midia'),
+          'Arquivos e mídia':
+            findField(data, 'Arquivos e mídia') ||
+            findField(data, 'Arquivos e midia'),
           Coleção: findField(data, 'Coleção') || findField(data, 'Colecao'),
-          'Contexto Historico': findField(data, 'Contexto Historico') || findField(data, 'Contexto Histórico'),
-          'Data de Produção': findField(data, 'Data de Produção') || findField(data, 'Data de Producao'),
-          Dimensões: findField(data, 'Dimensões') || findField(data, 'Dimensoes'),
+          'Contexto Historico':
+            findField(data, 'Contexto Historico') ||
+            findField(data, 'Contexto Histórico'),
+          'Data de Produção':
+            findField(data, 'Data de Produção') ||
+            findField(data, 'Data de Producao'),
+          Dimensões:
+            findField(data, 'Dimensões') || findField(data, 'Dimensoes'),
           Doador: findField(data, 'Doador'),
-          'Estado de Conservação': findField(data, 'Estado de Conservação') || findField(data, 'Estado de Conservacao'),
-          'Local de Origem': findField(data, 'Local de Origem') || findField(data, 'Local de Origem'),
+          'Estado de Conservação':
+            findField(data, 'Estado de Conservação') ||
+            findField(data, 'Estado de Conservacao'),
+          'Local de Origem':
+            findField(data, 'Local de Origem') ||
+            findField(data, 'Local de Origem'),
           Material: findField(data, 'Material'),
-          'Nº de Inventário': findField(data, 'Nº de Inventário') || findField(data, 'N. de Inventário') || findField(data, 'Nº de Inventario') || findField(data, 'Numero de Inventario'),
-          'Período/Época': findField(data, 'Período/Época') || findField(data, 'Periodo/Época') || findField(data, 'Período'),
-          Responsável: findField(data, 'Responsável') || findField(data, 'Responsavel'),
+          'Nº de Inventário':
+            findField(data, 'Nº de Inventário') ||
+            findField(data, 'N. de Inventário') ||
+            findField(data, 'Nº de Inventario') ||
+            findField(data, 'Numero de Inventario'),
+          'Período/Época':
+            findField(data, 'Período/Época') ||
+            findField(data, 'Periodo/Época') ||
+            findField(data, 'Período'),
+          Responsável:
+            findField(data, 'Responsável') || findField(data, 'Responsavel'),
           Técnica: findField(data, 'Técnica') || findField(data, 'Tecnica'),
           URL: findField(data, 'URL'),
-          'URL Adicional': findField(data, 'URL Adicional') || findField(data, 'URL Adicional'),
+          'URL Adicional':
+            findField(data, 'URL Adicional') ||
+            findField(data, 'URL Adicional'),
         } as CSVRow;
 
         rows.push(mapped);
@@ -277,8 +317,12 @@ async function main() {
         publicAcervoDir,
       );
       const imagem = imagens[0] ?? null;
-      const { cidadeOrigem, estadoOrigem, paisOrigem } = parseLocalOrigem(cleanField(row['Local de Origem']));
-      const { altura, largura, profundidade } = parseDimensoes(cleanField(row.Dimensões));
+      const { cidadeOrigem, estadoOrigem, paisOrigem } = parseLocalOrigem(
+        cleanField(row['Local de Origem']),
+      );
+      const { altura, largura, profundidade } = parseDimensoes(
+        cleanField(row.Dimensões),
+      );
 
       const acervo = await prisma.acervo.create({
         data: {
@@ -326,7 +370,10 @@ async function main() {
       successCount += 1;
     } catch (error) {
       errorCount += 1;
-      console.error(`Linha ${line}: erro ao importar item.`, error instanceof Error ? error.message : error);
+      console.error(
+        `Linha ${line}: erro ao importar item.`,
+        error instanceof Error ? error.message : error,
+      );
     }
   }
 

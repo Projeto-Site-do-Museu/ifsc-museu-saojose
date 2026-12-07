@@ -1,5 +1,6 @@
 'use client';
 
+import { T } from '@/components/Language';
 import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 
@@ -29,13 +30,13 @@ const Tour3D = () => {
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 0.6;
+    renderer.domElement.style.touchAction = 'none';
     mount.appendChild(renderer.domElement);
 
     // Carregar textura panorâmica
     const textureLoader = new THREE.TextureLoader();
     const texture = textureLoader.load('/imgs/panorama-teste.jpg', () => {
       texture.colorSpace = THREE.SRGBColorSpace;
-      animate();
     });
 
     // Criar esfera invertida para o panorama
@@ -146,14 +147,15 @@ const Tour3D = () => {
       renderer.setSize(window.innerWidth, window.innerHeight);
     };
 
-    window.addEventListener('mousedown', onMouseDown);
-    window.addEventListener('mouseup', onMouseUp);
-    window.addEventListener('mousemove', onMouseMove);
+    renderer.domElement.addEventListener('pointerdown', onMouseDown);
+    window.addEventListener('pointerup', onMouseUp);
+    window.addEventListener('pointermove', onMouseMove);
     window.addEventListener('resize', onResize);
 
     // Loop de animação
+    let frame = 0;
     const animate = () => {
-      requestAnimationFrame(animate);
+      frame = requestAnimationFrame(animate);
       renderer.render(scene, camera);
     };
 
@@ -161,12 +163,19 @@ const Tour3D = () => {
 
     // Cleanup
     return () => {
+      cancelAnimationFrame(frame);
+      geometry.dispose();
+      material.dispose();
+      texture.dispose();
+      spriteMaterial.map?.dispose();
+      spriteMaterial.dispose();
+      renderer.dispose();
       if (mount) {
         mount.removeChild(renderer.domElement);
       }
-      window.removeEventListener('mousedown', onMouseDown);
-      window.removeEventListener('mouseup', onMouseUp);
-      window.removeEventListener('mousemove', onMouseMove);
+      renderer.domElement.removeEventListener('pointerdown', onMouseDown);
+      window.removeEventListener('pointerup', onMouseUp);
+      window.removeEventListener('pointermove', onMouseMove);
       window.removeEventListener('resize', onResize);
     };
   }, []);
@@ -185,7 +194,7 @@ const Tour3D = () => {
               className="mt-4 px-4 py-2 bg-destructive text-destructive-foreground rounded"
               onClick={() => setModalInfo(null)}
             >
-              Fechar
+              <T text={'Fechar'} />{' '}
             </button>
           </div>
         </div>

@@ -1,5 +1,6 @@
 'use client';
 
+import { T } from '@/components/Language';
 import { useState } from 'react';
 
 export default function Jogos() {
@@ -12,16 +13,37 @@ export default function Jogos() {
       img: '/jogos/jogoPesca/assets/tela inicial/vertical.png',
       descricao:
         'Resgate obras culturais perdidas enquanto desvia de animais marítimos.',
-      iframe: 'jogos/jogoPesca/index.html',
+      iframe: '/jogos/jogoPesca/index.html',
     },
     {
       id: 'jogoIsac',
       nome: 'Detetive no Museu',
       img: '/jogos/jogoIsac/assets/logo.jpg',
       descricao: 'Investigue mistérios dentro do museu de São José.',
-      iframe: 'jogos/jogoIsac/index.html',
+      iframe: '/jogos/jogoIsac/index.html',
+    },
+    {
+      id: 'JogoResgateReliquiasSJ',
+      nome: 'Missão de resgate as reliquias de São José',
+      img: '/jogos/jogoMissaoResgateSJ/public/assets/telas/tela_inicial_1280x720.png',
+      descricao: 'DESCRICAO AQUI: Missão de resgate as reliquias de São José.',
+      iframe: '/jogos/jogoMissaoResgateSJ/index.html',
+    },
+    {
+      id: 'JogoMuseuOuro',
+      nome: 'Museu do ouro',
+      img: '/jogos/jogoMuseuDoOuro/img/sprites/cenarios/terra.jpeg',
+      descricao: 'DESCRICAO AQUI: museu do ouro SJ.',
+      iframe: '/jogos/jogoMuseuDoOuro/index.html',
     },
   ];
+
+  // ALTERAR IMAGEM DO JOGO MUSEU DO OURO
+  // ALTERAR IMAGEM DO JOGO MUSEU DO OURO
+  // ALTERAR IMAGEM DO JOGO MUSEU DO OURO
+  // FAZER DESCRICAO PARA OS 2 JOGOS
+  // FAZER DESCRICAO PARA OS 2 JOGOS
+  // FAZER DESCRICAO PARA OS 2 JOGOS
 
   // Quando o usuário escolhe um jogo → mostrar iframe
   if (jogoSelecionado) {
@@ -33,7 +55,7 @@ export default function Jogos() {
           onClick={() => setJogoSelecionado(null)}
           className="bg-white text-black px-6 py-2 m-4 rounded-xl font-semibold shadow hover:bg-gray-200 transition"
         >
-          ⬅ Voltar
+          <T text={'⬅ Voltar'} />{' '}
         </button>
 
         <iframe
@@ -49,7 +71,7 @@ export default function Jogos() {
   return (
     <div className="min-h-screen p-8 bg-gradient-to-b from-white to-gray-100">
       <h1 className="text-4xl font-extrabold text-center mb-10 text-gray-800">
-        🎮 Escolha seu jogo
+        <T text={'🎮 Escolha seu jogo'} />{' '}
       </h1>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-10 max-w-6xl mx-auto">
@@ -66,10 +88,12 @@ export default function Jogos() {
               />
             </div>
 
-            <h2 className="text-3xl font-bold mt-5">{jogo.nome}</h2>
+            <h2 className="text-3xl font-bold mt-5 text-primary">
+              <T text={jogo.nome} />
+            </h2>
 
             <p className="text-gray-600 text-lg mt-2 mb-6 px-4">
-              {jogo.descricao}
+              <T text={jogo.descricao} />
             </p>
 
             {/* biome-ignore lint/a11y/useButtonType: <explanation> */}
@@ -77,7 +101,7 @@ export default function Jogos() {
               onClick={() => setJogoSelecionado(jogo.id)}
               className="bg-primary hover:bg-accent text-white px-8 py-3 rounded-xl text-lg font-semibold shadow-lg transition-all duration-300 hover:scale-105"
             >
-              Jogar agora
+              <T text={'Jogar agora'} />{' '}
             </button>
           </div>
         ))}

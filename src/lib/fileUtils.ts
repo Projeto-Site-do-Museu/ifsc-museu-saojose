@@ -1,45 +1,47 @@
-import crypto from 'node:crypto'; // Módulo nativo do Node.js
+import { randomUUID } from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
-
+import { InputError } from './security';
+export const uploadRoot = () =>
+  path.resolve(process.env.UPLOAD_DIR || path.join(process.cwd(), 'uploads'));
+export function safePath(root: string, relative: string) {
+  if (
+    !relative ||
+    relative.includes('\0') ||
+    relative.includes('\\') ||
+    path.isAbsolute(relative)
+  )
+    throw new InputError('Caminho inválido.');
+  const result = path.resolve(root, relative);
+  if (!result.startsWith(path.resolve(root) + path.sep))
+    throw new InputError('Caminho inválido.');
+  return result;
+}
 export async function saveLocalFile(
   file: File,
   folder: string,
 ): Promise<string> {
-  const bytes = await file.arrayBuffer();
-  const buffer = Buffer.from(bytes);
-
-  // Gera um ID único sem precisar instalar bibliotecas externas
-  const uniqueId = crypto.randomUUID();
-
-  const fileName = `${uniqueId}-${file.name.replace(/\s/g, '-')}`;
-  const uploadDir = path.join(process.cwd(), 'public', 'uploads', folder);
-
-  try {
-    await fs.access(uploadDir);
-  } catch {
-    await fs.mkdir(uploadDir, { recursive: true });
-  }
-
-  const filePath = path.join(uploadDir, fileName);
-  await fs.writeFile(filePath, buffer);
-
-  return `/uploads/${folder}/${fileName}`;
+  if (
+    !(file instanceof File) ||
+    folder !== 'videos' ||
+    file.size === 0 ||
+    file.size > 100 * 1024 * 1024
+  )
+    throw new InputError('Envie um vídeo de até 100 MB.');
+  const buffer = Buffer.from(await file.arrayBuffer());
+  const mp4 = buffer.length > 12 && buffer.toString('ascii', 4, 8) === 'ftyp';
+  const webm =
+    buffer.length > 4 &&
+    buffer.subarray(0, 4).equals(Buffer.from([0x1a, 0x45, 0xdf, 0xa3]));
+  if (!mp4 && !webm)
+    throw new InputError('Formato inválido. Utilize MP4 ou WebM.');
+  const name = `${randomUUID()}.${mp4 ? 'mp4' : 'webm'}`;
+  const dir = safePath(uploadRoot(), folder);
+  await fs.mkdir(dir, { recursive: true });
+  await fs.writeFile(safePath(dir, name), buffer, { flag: 'wx' });
+  return `/uploads/videos/${name}`;
 }
-
-export async function deleteLocalFile(fileUrl: string) {
-  if (!fileUrl) return;
-  // Removemos possíveis query params e garantimos o caminho
-  const cleanUrl = fileUrl.split('?')[0];
-  const filePath = path.join(process.cwd(), 'public', cleanUrl);
-
-  try {
-    await fs.unlink(filePath);
-  } catch (error) {
-    // Se o arquivo não existir, apenas ignoramos o erro
-    console.error(
-      'Aviso: Arquivo não encontrado para deletar ou erro de permissão:',
-      error,
-    );
-  }
+// Soft-deleted and replaced media are retained for recovery and shared references.
+export async function deleteLocalFile(_fileUrl: string) {
+  return;
 }

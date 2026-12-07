@@ -1,0 +1,132 @@
+[
+  {
+    "titulo": "Caminhos que falam",
+    "tipo": "educativo",
+    "descricao": "“Caminhos que falam”: percurso animado pelo centro histórico de São José, destacando a memória afro-brasileira e as relações entre patrimônio, trabalho, religiosidade e educação étnico-racial. Apresenta o Museu Gilberto Gerlach, a Bica da Carioca, a Praça Hercílio Luz e a Igreja Matriz, com mapas, ilustrações e fotografias.",
+    "duracao": "2m 17s",
+    "creditos": "Créditos para o curso de ADS do IFSC de São José, com nomes dos orientadores: Eraldo Silveira, Saul Silva e Volmir Von Dentz. Autoria dos alunos: Haydée Murara, Isaac Kozuchovski, Isadora Eidt e Kauana Bruna. (sem o semestre)",
+    "adicionais": "Vídeo baseado no artigo “No entrecruzar da História, Patrimônio e Educação étnico-racial - Uma experiência decolonial possível na Educação de São José” das autoras: Janaina Amorim da Silva e Mylene Silva Pontes.",
+    "src": "/videos/notion/78250cf1aa7c9d9c31ce8428ab9a04806843413c0d631e7aa7ef0be966f60e62.mp4",
+    "poster": "/videos/notion/caminhos-que-falam.webp"
+  },
+  {
+    "titulo": "Capa Horizontal",
+    "tipo": "banner",
+    "descricao": "Outra versão horizontal da montagem de capa, com a mesma sequência de pintura, pescador, barco, peixes e peças de cerâmica.",
+    "duracao": "18s",
+    "creditos": "Não identificado",
+    "adicionais": "Desnecessário - Vídeo do Museu de São José",
+    "src": "/videos/video_capa_museu1.mp4",
+    "poster": "/videos/notion/capa-horizontal.webp"
+  },
+  {
+    "titulo": "Gilberto Gerlach",
+    "tipo": "educativo",
+    "descricao": "Vídeo sobre a trajetória e o legado de Gilberto Gerlach, com animações, colagens, fotografias e trechos de imagens do museu. Apresenta sua ligação com o cinema e a memória cultural, relacionando sua história ao Museu Histórico de São José. Na parte final, destaca seu legado com imagens de Gerlach, das salas de exposição e de objetos do acervo.",
+    "duracao": "2m 12s",
+    "creditos": "Não identificado",
+    "adicionais": "Não informado",
+    "src": "/videos/notion/82734b1353238d806ea7d2709e9c926850e79bfc94c2468ba7a244ded9b371d6.mp4",
+    "poster": "/videos/notion/gilberto-gerlach.webp"
+  },
+  {
+    "titulo": "Guarani Mbya",
+    "tipo": "educativo",
+    "descricao": "o conteúdo do vídeo destaca tanto o museu como o seu envolvimento com a cultura indígena Guarani Mbyá.",
+    "duracao": "2m 19s",
+    "creditos": "Não identificado",
+    "adicionais": "Vídeo baseado no “REDESIGN DA CAIXA EDUCATIVA ‘OS GUARANI MBYÁ’ SEGUNDO PRINCÍPIOS DO DESIGN UNIVERSAL” da autora: Sofia Martinez Rossatto. E, no “ESPAÇO DE PROJEÇÃO DO PATRIMÔNIO ARTÍSTICO E CULTURAL GUARANI MBYÁ” da autora: Cristina R. Campos.",
+    "src": "/videos/notion/91638e658096145021d365798f66a380a0a6b938f13629ddf94b7efef539c81c.mp4",
+    "poster": "/videos/notion/guarani-mbya.webp"
+  },
+  {
+    "titulo": "Homenagem Gerlach",
+    "tipo": "especial",
+    "descricao": "Homenagem a Gilberto Gerlach, reunindo registros de sua participação em atividades culturais, retratos e livros sobre a história regional, como “Desterro”, “São José” e “Colônia Blumenau”. Inclui imagens de espaços culturais e do museu.",
+    "duracao": "1m 17s",
+    "creditos": "Não identificado (vídeo do perfil do TikTok https://www.tiktok.com/@conexo.cultural - sem marca d’ água)",
+    "adicionais": "Não informado",
+    "src": "/videos/4.mp4",
+    "poster": "/videos/notion/homenagem-gerlach.webp"
+  },
+  {
+    "titulo": "Introdução Museu",
+    "tipo": "intro",
+    "descricao": "Introdução animada ao museu, com desenhos e colagens. Aborda a história do edifício, a visita da corte em 1845, com referência a Dom Pedro II, e apresenta o acervo e a preservação de documentos, encerrando com um convite para conhecer o museu.",
+    "duracao": "1m 25s",
+    "creditos": "Não identificado",
+    "adicionais": "Não informado",
+    "src": "/videos/video_intro.mp4",
+    "poster": "/videos/notion/introducao-museu.webp"
+  },
+  {
+    "titulo": "Localização Museu",
+    "tipo": "destaque",
+    "descricao": "Apresentação da localização do museu por meio de uma aproximação em imagens aéreas da cidade até o centro histórico. Termina com um cartaz do Museu Histórico Municipal Gilberto Gerlach e uma imagem de sua fachada.",
+    "duracao": "27s",
+    "creditos": "Não identificado (vídeo do perfil do TikTok https://www.tiktok.com/@conexo.cultural - sem marca d’ água)",
+    "adicionais": "Desnecessário - Vídeo do Museu de São José",
+    "src": "/videos/1.mp4",
+    "poster": "/videos/notion/localizacao-museu.webp"
+  },
+  {
+    "titulo": "Máquina Remington",
+    "tipo": "educativo",
+    "descricao": "Propõe uma adivinhação sobre uma peça do acervo, inicialmente encoberta por uma silhueta com ponto de interrogação. Mostra imagens e anúncios históricos da Remington e revela uma máquina de escrever, encerrando com um anúncio de modelo de 1892.",
+    "duracao": "1m 28s",
+    "creditos": "Não identificado (vídeo do perfil do TikTok https://www.tiktok.com/@conexo.cultural - sem marca d’ água)",
+    "adicionais": "Não informado",
+    "src": "/videos/5.mp4",
+    "poster": "/videos/notion/maquina-remington.webp"
+  },
+  {
+    "titulo": "Olaria",
+    "tipo": "educativo",
+    "descricao": "Apresenta a origem açoriana da olaria, a Ponta de Baixo, o declínio diante de outros materiais e a preservação do ofício, com referência a Joaquim Antônio de Medeiros.",
+    "duracao": "1m 59s",
+    "creditos": "Não identificado",
+    "adicionais": "Não informado",
+    "src": "/videos/notion/cb0c492e871b56377b8c25f43813c45ebbcf275948ba5ccdae00b65ee5b96a88.mp4",
+    "poster": "/videos/notion/olaria.webp"
+  },
+  {
+    "titulo": "Projetor Alemão",
+    "tipo": "educativo",
+    "descricao": "Apresenta um projetor cinematográfico antigo do acervo e propõe um desafio sobre seu país de origem, com bandeiras e contagem regressiva. A sequência destaca a Alemanha e intercala imagens de espaços urbanos, do equipamento e da fachada do museu.",
+    "duracao": "1m 15s",
+    "creditos": "Não identificado",
+    "adicionais": "Não informado",
+    "src": "/videos/6.mp4",
+    "poster": "/videos/notion/projetor-alemao.webp"
+  },
+  {
+    "titulo": "São José",
+    "tipo": "educativo",
+    "descricao": "Apresenta uma sequência de datas e uma comparação visual entre fotografias antigas e atuais de espaços históricos, incluindo a Igreja Matriz e o prédio do museu. Destaca as transformações e a permanência desses lugares na paisagem da cidade.",
+    "duracao": "1m 20s",
+    "creditos": "Não identificado (vídeo do perfil do TikTok https://www.tiktok.com/@conexo.cultural - sem marca d’ água)",
+    "adicionais": "Não informado",
+    "src": "/videos/3.mp4",
+    "poster": "/videos/notion/sao-jose.webp"
+  },
+  {
+    "titulo": "Tronco Palmeira",
+    "tipo": "",
+    "descricao": "Apresenta a peça do acervo identificada como “Tronco de Palmeira”. O texto relaciona a perfuração no tronco ao bombardeio da praça central de São José durante a Revolução de 1930 e explica seu valor como registro da história local.",
+    "duracao": "52s",
+    "creditos": "Não identificado",
+    "adicionais": "Não informado",
+    "src": "/videos/2.mp4",
+    "poster": "/videos/notion/tronco-palmeira.webp"
+  },
+  {
+    "titulo": "Vídeo Telegrafo",
+    "tipo": "",
+    "descricao": "Vídeo da série “Item do Dia”, dedicado ao telégrafo do Museu Histórico de São José. Apresenta o equipamento, seus componentes e o código Morse, contextualizando a importância da telegrafia na comunicação, em conflitos e nas redes brasileiras. Combina imagens do objeto, ilustrações, fotografias históricas, recortes de jornal e mapas, encerrando com imagens do museu e de seu acervo.",
+    "duracao": "1m 59s",
+    "creditos": "Apresenta somente os cŕeditos para o IFSC de São José, não mencionando os alunos envolvidos. ",
+    "adicionais": "Não informado",
+    "src": "/videos/notion/14152bec331519f8949b1f945cf40f94edb923166563855163353e79112ae93c.mp4",
+    "poster": "/videos/notion/video-telegrafo.webp"
+  }
+]
